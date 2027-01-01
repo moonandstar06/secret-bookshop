@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="42 88 428 428" width="512" height="512"><defs><radialGradient id="g" cx=".5" cy=".42" r=".62"><stop stop-color="#fff0c4"/><stop offset=".55" stop-color="#f7c76a"/><stop offset="1" stop-color="#dd8f45"/></radialGradient></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="44 84 424 424" width="512" height="512"><defs><radialGradient id="g" cx=".5" cy=".42" r=".62"><stop stop-color="#fff0c4"/><stop offset=".55" stop-color="#f7c76a"/><stop offset="1" stop-color="#dd8f45"/></radialGradient></defs>
 <rect width="512" height="512" fill="#7d2f45"/>
 <path d="M58 512V250a198 198 0 01396 0v262z" fill="#4a2640"/><path d="M80 512V250a176 176 0 01352 0v262z" fill="url(#g)"/>
 <path d="M378 352c52-10 62-62 30-82" fill="none" stroke="#332838" stroke-width="26" stroke-linecap="round"/>
