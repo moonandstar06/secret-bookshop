@@ -278,7 +278,7 @@ document.addEventListener('submit',e=>{ e.preventDefault(); const f=e.target; if
 /* the street */
 let joinD={mode:'new',ink:'plum',hand:'caveat',character:'',f:{}}, taken=[];
 function grab(){ const f=$('#jf'); if(f) joinD.f=Object.fromEntries(new FormData(f)); }
-async function loadTaken(code){ if(!code) return; const r=await call('taken',{code}); if(r.ok){ grab(); taken=r.raw.taken; if(taken.includes(joinD.character)&&taken.length<12) joinD.character=''; street(1); } }
+async function loadTaken(code){ if(!code) return; const r=await call('taken',{code}); if(r.ok){ grab(); taken=r.raw.taken; if(taken.includes(joinD.character)&&new Set(taken).size<Object.keys(CAST).length) joinD.character=''; street(1); } }
 function street(form){
   const s=$('#street'); s.hidden=false; s.classList.remove('open'); if(!$('#street>svg')) s.innerHTML=streetSVG()+'<div id="doorstep"></div>';
   const j=joinD,f=j.f, nw=j.mode!=='in', prev=$('.slot'), sc=prev?prev.scrollTop:0; if(form&&prev) grab();
@@ -286,7 +286,7 @@ function street(form){
   $('#doorstep').innerHTML=!form?'<button class="btn knocker" data-act="rap">Knock on the door</button>':`<div class="card slot" ${prev?'style="animation:none"':''}><form id="jf" data-form="join"><h1>${nw?'Who shall I say is reading?':'Welcome back'}</h1>${nw?'<p style="margin-top:6px">In here, nobody uses their real name.</p>':''}
     ${live?`<label class="f">Club code<input class="in" name="code" id="jc" required autocapitalize="characters" autocomplete="off" value="${esc(g.code||'')}"></label>`:''}
     <label class="f">Pen name<input class="in" name="pen" required maxlength="24" autocomplete="off" placeholder="Velvet Comma" value="${esc(g.pen||'')}"></label>
-    ${nw?`<div class="f" style="margin-top:14px"><b>Your character</b>${j.character?`<div>${CAST[j.character][0]}</div>`:''}<div class="cast">${Object.keys(CAST).map(c=>`<button type="button" data-act="char" data-v="${c}" aria-pressed="${j.character===c}" aria-label="${CAST[c][0]}" ${taken.includes(c)&&taken.length<12?'disabled':''}>${portrait(c)}</button>`).join('')}</div></div>
+    ${nw?`<div class="f" style="margin-top:14px"><b>Your character</b>${j.character?`<div>${CAST[j.character][0]}</div>`:''}<div class="cast">${Object.keys(CAST).map(c=>`<button type="button" data-act="char" data-v="${c}" aria-pressed="${j.character===c}" aria-label="${CAST[c][0]}" ${taken.includes(c)&&new Set(taken).size<Object.keys(CAST).length?'disabled':''}>${portrait(c)}</button>`).join('')}</div></div>
     <div style="margin-top:14px"><b>Your handwriting</b>${handPick(j)}</div>
     <label class="f">Your real name<small>Only the shopkeeper sees this.</small><input class="in" name="real" required maxlength="50" autocomplete="off" value="${esc(g.real||'')}"></label>`:''}
     <label class="f">PIN<small>${nw?'4 to 8 numbers. Don\u2019t reuse your bank or phone PIN.':'The one you chose when you joined.'}</small><input class="in" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" required autocomplete="off" value="${esc(g.pin||'')}"></label>
