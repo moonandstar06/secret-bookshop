@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Secret Bookshop</title><meta name="description" content="A private book club behind a hidden door. Come as someone else.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#2b1425">
+<meta property="og:title" content="The Secret Bookshop"><meta property="og:description" content="A private book club behind a hidden door. Come as someone else."><meta property="og:image" content="https://moonandstar06.github.io/secret-bookshop/og.png">
+<meta name="apple-mobile-web-app-title" content="Bookshop"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<style>@font-face{font-family:Title;src:url(fonts/instrument-serif-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:Title;font-style:italic;src:url(fonts/instrument-serif-latin-400-italic.woff2);font-display:swap}
+@font-face{font-family:Shop;src:url(fonts/alegreya-sans-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:Shop;font-weight:700;src:url(fonts/alegreya-sans-latin-700-normal.woff2);font-display:swap}
+@font-face{font-family:Caveat;src:url(fonts/caveat-latin-500-normal.woff2);font-display:swap}
+@font-face{font-family:Kalam;src:url(fonts/kalam-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:Gochi;src:url(fonts/gochi-hand-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:Shadows;src:url(fonts/shadows-into-light-latin-400-normal.woff2);font-display:swap}
+:root{--plum:#4a2640;--plumdk:#2b1425;--olive:#59623f;--olivedk:#3a4229;--olivelt:#77815a;--bone:#f3ecdd;--camel:#b78a57;--brass:#d9ae5c;--glow:#ffdc92;--ink:#2a1b29;--navy:#16213d;--soft:#d9c6cf}
+*{box-sizing:border-box;margin:0}
+html{background:var(--plumdk);-webkit-text-size-adjust:100%}
+body{font:18px/1.4 Shop,"Gill Sans",sans-serif;color:var(--bone);background:var(--plum);min-height:100dvh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--glow);outline-offset:3px;border-radius:4px}
+h1,h2,h3{font-family:Title,Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance}
+svg{display:block}
+[hidden]{display:none!important}
+.h-caveat{font-family:Caveat,cursive;font-size:1.32em;line-height:1.15}.h-kalam{font-family:Kalam,cursive;line-height:1.35}.h-gochi{font-family:Gochi,cursive;font-size:1.14em;line-height:1.2}.h-shadows{font-family:Shadows,cursive;font-size:1.16em;line-height:1.3}
+
+/* street */
+#street{position:fixed;inset:0;z-index:30;background:var(--navy);overflow:hidden}
+#street>svg{position:absolute;inset:0;width:100%;height:100%}
+#street .leaf{transform-box:fill-box;transform-origin:left center;transition:transform .7s cubic-bezier(.5,0,.3,1)}
+#street.open .leaf{transform:scaleX(.12)}
+#street.open>svg{transform:scale(3.2);transform-origin:50% 72%;transition:transform 1s .25s cubic-bezier(.6,0,.4,1)}
+#street.open{opacity:0;transition:opacity .45s .75s}
+#street.knock .ring{animation:rap .5s}
+@keyframes rap{20%,60%{transform:translateY(-7px)}40%,80%{transform:none}}
+.knocker{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;background:var(--brass);color:var(--ink);font-weight:700;border-radius:4px;box-shadow:inset 0 0 0 1px #f3d595,0 3px 0 #80602a;text-align:center}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px #f3d595,0 1px 0 #80602a}
+.btn[disabled]{opacity:.55}
+.btn.wide{width:100%}
+.btn.dark{background:var(--olive);color:var(--bone);box-shadow:inset 0 0 0 1px var(--olivelt),0 3px 0 #262c19}
+.link{min-height:44px;padding:8px 0;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;color:inherit}
+
+/* paper form */
+.card{background:var(--bone);color:var(--ink);padding:22px 20px;border-radius:3px;box-shadow:0 10px 24px #0006}
+.card .link{color:var(--plum)}
+.slot{position:absolute;inset:auto 0 0 0;max-height:94dvh;overflow:auto;padding:22px 20px calc(env(safe-area-inset-bottom) + 24px);border-radius:10px 10px 0 0;animation:slide .35s cubic-bezier(.2,.8,.3,1)}
+@keyframes slide{from{transform:translateY(100%)}}
+.slot>*{max-width:520px;margin-inline:auto}
+label.f{display:block;margin-top:14px;font-weight:700}
+label.f small,.small{font-weight:400;font-size:16px;color:#6a5564;display:block}
+.in{width:100%;min-height:48px;padding:10px 12px;margin-top:5px;background:#fffaf0;color:var(--ink);border:1px solid #b9a594;border-radius:3px;font-weight:400}
+textarea.in{min-height:96px;resize:vertical}
+.err{color:#8d1f2c;font-weight:700;margin-top:10px}
+.cast{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.cast button{background:var(--soft);border-radius:40px 40px 4px 4px;overflow:hidden;border:3px solid transparent}
+.cast button[aria-pressed=true]{border-color:var(--plum);background:var(--glow)}
+.cast button[disabled]{opacity:.25}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pick button{min-height:46px;padding:6px 14px;border:1px solid #b9a594;border-radius:3px;background:#fffaf0;color:var(--ink)}
+.pick button[aria-pressed=true]{background:var(--plum);color:var(--bone);border-color:var(--plum)}
+.pick .dot{width:46px;padding:0;border-radius:50%}
+.pick .dot[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px;border-color:#fff}
+
+/* shop */
+#shop{max-width:620px;margin:auto;padding-bottom:calc(env(safe-area-inset-bottom) + 104px);background:var(--plum) var(--paper);box-shadow:0 0 60px #0007}
+.arch{position:relative;height:300px;padding:0 16px;overflow:hidden}
+.arch svg.win{position:absolute;left:50%;top:-6px;width:400px;height:306px;transform:translateX(-50%)}
+.hello{position:absolute;inset:auto 16px 0;background:linear-gradient(#3a422900,#3a4229 34%);padding:60px 20px 16px;text-align:center}
+.hello h1{font-size:34px}
+.hello p{margin-top:5px;color:#ece3d2}
+.mebtn{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);width:54px;height:54px;border-radius:27px 27px 4px 4px;background:var(--glow);overflow:hidden;border:2px solid var(--brass);z-index:2}
+.bay{position:relative;padding:18px 0 0;margin:0 10px;background:linear-gradient(#0006,#0000 90px),#361b2e;border-left:10px solid var(--olive);border-right:10px solid var(--olive)}
+.ledge{position:relative;height:48px;margin:0 -10px;background:linear-gradient(var(--olivelt) 0 4px,var(--olive) 4px 36px,var(--olivedk) 36px);display:flex;align-items:center;justify-content:center;padding-bottom:12px}
+.plate{background:var(--bone);color:var(--ink);font:400 20px/1 Title,serif;padding:5px 16px 6px;border:2px solid var(--brass);border-radius:2px;margin-top:2px}
+.row{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;padding:16px 14px 0;scrollbar-width:none;min-height:206px}
+.row::-webkit-scrollbar{display:none}
+.cover{position:relative;flex:none;width:122px;height:178px;border-radius:2px 5px 5px 2px;padding:14px 10px 10px 17px;color:var(--cf);background:linear-gradient(90deg,#0004 0 5px,#fff2 6px 8px,#0000 10px),var(--cb);box-shadow:3px 4px 10px #0008;display:flex;flex-direction:column;justify-content:space-between;overflow:visible;margin-right:12px}
+.cover b{font:400 19px/1.04 Title,serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.cover i{font:400 14px/1.15 Shop,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cover:after{content:"";position:absolute;inset:7px 7px 7px 13px;border:1px solid var(--cf);opacity:.35;pointer-events:none}
+.ribbon{position:absolute;top:-9px;right:15px;width:15px;background:var(--rib,#b8324a);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 7px),0 100%);z-index:1}
+.cover.big{width:150px;height:218px;margin:0}.cover.big b{font-size:24px}
+.spine{flex:none;color:var(--cf);background:linear-gradient(90deg,#0003,#fff2 30%,#0003),var(--cb);border-radius:2px 2px 0 0;writing-mode:vertical-rl;font:400 16px/1 Title,serif;display:flex;align-items:center;justify-content:center;padding:10px 0;white-space:nowrap;overflow:hidden;position:relative;min-width:44px}
+.spine span{overflow:hidden;text-overflow:ellipsis;max-height:100%}
+.spine:before{content:"";position:absolute;inset:7px 0 auto;height:3px;background:var(--cf);opacity:.5}
+.spine.want{opacity:.55}
+.gap{flex:none;width:92px;height:168px;border:2px dashed #b89aab;border-bottom:0;border-radius:4px 4px 0 0;display:grid;place-items:center;text-align:center;color:var(--bone);font-size:17px;line-height:1.2;padding:6px;margin-left:6px}
+.nook{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;align-items:start;padding:4px 12px 16px}
+.niche{position:relative;text-align:center;line-height:1.15;font-size:17px}
+.niche .hole{display:block;position:relative;border-radius:60px 60px 3px 3px;background:#1a0d17;overflow:hidden;border:3px solid #6b4a60;margin-bottom:6px}
+.niche .hole svg{width:100%;height:auto;filter:brightness(.34) saturate(.5)}
+.niche.lit .hole{background:radial-gradient(circle at 50% 12%,#fff0c4,#f0bf62 42%,#9c6428);border-color:var(--brass);box-shadow:0 0 26px #ffcf7a80}
+.niche.lit .hole svg{filter:none}
+.niche.dim .hole{background:radial-gradient(circle at 50% 12%,#c99a50,#5f3b2a 60%)}
+.niche.dim .hole svg{filter:brightness(.72)}
+.niche small{display:block;font-size:15px;color:var(--soft);margin-top:2px}
+.slips{padding:6px 14px 20px;display:grid;gap:12px}
+.slip{position:relative;display:block;width:100%;background:var(--bone);color:var(--ink);padding:12px 14px 12px;border-radius:2px;box-shadow:0 4px 9px #0007}
+.slip:nth-child(even){background:#e6dfe9}
+.slip .src{font-size:16px;color:#5f4a5b;margin-bottom:5px;display:flex;gap:8px;align-items:center;line-height:1.2}
+.slip .src .mini{width:32px;height:32px;border-radius:16px 16px 2px 2px;background:var(--glow);overflow:hidden;flex:none}
+.slip .hw{white-space:pre-wrap;overflow-wrap:anywhere}
+.slip.seal{background:#cfc0ae;text-align:center;padding:16px}
+.wax{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:47% 53% 50% 50%;background:#96283c;color:#f6d9c8;font:400 20px Title;box-shadow:inset 0 0 0 4px #7a1d30;margin-bottom:6px}
+.empty{padding:6px 18px 20px;color:#eadce3}
+.parcels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px 12px 0}
+.parcel{height:170px;background:linear-gradient(90deg,#0000 46%,#8d2c40 46% 54%,#0000 54%),linear-gradient(#0000 58%,#8d2c40 58% 65%,#0000 65%),linear-gradient(100deg,#c9a26d,#b78a57);color:var(--ink);border-radius:2px;box-shadow:2px 4px 9px #0007;position:relative;width:100%}
+.parcel span{position:absolute;left:8%;right:8%;top:14px;background:var(--bone);padding:7px 5px;font-size:15.5px;line-height:1.2;text-align:center;transform:rotate(-2deg);box-shadow:0 1px 3px #0005}
+.drawer{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;padding:8px 14px 14px;scrollbar-width:none}
+.stamp{flex:none;width:92px;text-align:center;font-size:15px;line-height:1.15}
+.stamp svg{width:100%;height:auto;margin-bottom:4px}
+.stamp.no svg{filter:grayscale(1) brightness(.55);opacity:.5}
+.note1{margin:14px 16px;padding:12px 14px;background:var(--navy);border-radius:3px;font-size:16px}
+.bell{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:8;padding:12px 30px;min-height:56px;font-size:20px;border-radius:28px 28px 8px 8px;white-space:nowrap}
+.bell:active{transform:translate(-50%,2px)}
+
+/* rooms */
+#room{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--plum) var(--paper);overscroll-behavior:contain}
+#room.leaning{animation:lean .32s cubic-bezier(.2,.8,.3,1)}
+@keyframes lean{from{transform:translateY(40px) scale(.97);opacity:0}}
+.inner{max-width:620px;margin:auto;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 48px);min-height:100%}
+.back{display:inline-flex;align-items:center;min-height:46px;color:var(--bone);margin-bottom:8px}
+.back:before{content:"";width:11px;height:11px;border-left:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin-right:9px}
+.inner h1{font-size:38px}
+.inner h2{font-size:27px;margin:30px 0 10px}
+.lede{margin-top:8px;font-size:19px}
+.hero{display:flex;gap:20px;align-items:flex-end}
+.hero>div:last-child{min-width:0}
+.hero h1{font-size:30px;overflow-wrap:anywhere}
+.meter{height:12px;background:#0005;border-radius:2px;margin:18px 0 6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--brass)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.acts .link{padding-inline:6px}
+.margin{position:relative;padding-left:52px;display:grid;gap:16px}
+.margin:before{content:"";position:absolute;left:38px;top:6px;bottom:6px;width:2px;background:var(--camel)}
+.at{position:relative}
+.at>.pg{position:absolute;left:-52px;top:12px;width:32px;text-align:right;font:400 18px/1 Title;color:var(--glow)}
+.at:before{content:"";position:absolute;left:-19px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--brass)}
+.inks{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.inks button{min-height:40px;padding:4px 11px;border:1.5px solid #8b6b82;border-radius:3px;color:#5b3550;font-size:16px;transform:rotate(-1deg)}
+.inks button:nth-child(even){transform:rotate(1deg)}
+.inks button[aria-pressed=true]{background:#96283c;border-color:#96283c;color:#fff}
+.re{border-top:1px solid #cbb9a6;margin-top:10px;padding-top:8px}
+.tail{display:flex;gap:16px;font-size:16px;margin-top:4px}
+.tail .link{color:var(--plum)}
+.face{width:150px;flex:none;border-radius:75px 75px 4px 4px;overflow:hidden;border:4px solid var(--brass);background:radial-gradient(circle at 50% 12%,#fff0c4,#f0bf62 42%,#9c6428)}
+.opts{display:grid;gap:11px;margin-top:22px}
+.opt{width:100%;min-height:58px;padding:13px 16px;background:var(--bone);color:var(--ink);border-radius:3px;font-size:19px;line-height:1.25;box-shadow:0 3px 0 #0005}
+.opt:active,.opt[aria-pressed=true]{background:var(--glow)}
+.opt.sm{min-height:50px;padding:9px 13px;font-size:17px}
+.pile{display:flex;align-items:flex-end;gap:3px;height:46px;border-bottom:7px solid var(--olive);margin:2px 0 26px}
+.pile i{flex:1;background:#0003;border-radius:1px 1px 0 0}
+.num{display:flex;align-items:center;justify-content:center;gap:14px;margin:20px 0 4px}
+.num button{width:56px;height:56px;border-radius:50%;background:var(--olive);display:grid;place-items:center;font-size:20px;font-weight:700}
+.num input{width:150px;text-align:center;font:400 62px/1 Title,serif;background:none;border:0;border-bottom:2px solid var(--brass);color:var(--bone);border-radius:0;padding:0 0 4px}
+input[type=range]{width:100%;accent-color:var(--brass);height:44px}
+.rates{display:grid;gap:8px;margin-top:10px}
+.chk{display:flex;gap:11px;align-items:center;min-height:46px;margin-top:8px}
+.chk input{width:22px;height:22px;accent-color:#96283c;flex:none}
+.big-stamp svg{width:100%;height:auto}
+.big-stamp{width:210px;margin:26px auto 14px;animation:thump .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes thump{from{transform:scale(2.2) rotate(-14deg);opacity:0}}
+.center{text-align:center}
+.center .acts{justify-content:center}
+.preview{width:min(100%,300px);margin:14px auto;box-shadow:0 10px 26px #0008}
+.grid{display:grid;align-items:start;grid-template-columns:repeat(3,1fr);gap:18px 10px}
+.grid .stamp{width:auto}
+.hits{display:grid;gap:7px;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);z-index:50;background:var(--bone);color:var(--ink);padding:12px 18px;border-radius:3px;box-shadow:0 6px 20px #0008;width:max-content;max-width:88vw;border-left:6px solid var(--brass)}
+#toast.bad{border-color:#96283c}
+.busy{cursor:progress}.busy .btn{opacity:.7}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main id="shop"></main><div id="room" hidden></div><div id="street"></div><div id="toast" role="status" hidden></div>
+<script>/* Club rules. The same code runs in Google Apps Script and in practice mode. */
+var TABS = {
+  Members: ['id','realName','penName','character','ink','hand','persona','taste','keeper','salt','pinHash','token','joined'],
+  Books: ['id','member','key','title','author','pages','page','status','rating','review','hidden','started','finished'],
+  Log: ['id','member','bookId','date','hour','pages','at'],
+  Notes: ['id','member','key','title','page','text','kind','to','private','at'],
+  Replies: ['id','note','member','text','at'],
+  Reactions: ['id','target','member','word'],
+  Knocks: ['id','from','to','text','reply','at']
+};
+var WORDS = ['Same','Ha!','Ouch','Keep going','Tell me more'];
+
+function shopCore(store, env) {
+  function fail(m) { throw new Error('SHOP:' + m); }
+  function txt(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, n); }
+  function num(v, max) { var n = Math.floor(Number(v)); return n > 0 ? Math.min(n, max) : 0; }
+  function key(t) { return txt(t, 160).toLowerCase().replace(/^(the|a|an)\s+/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
+  function find(tab, fn) { return store.all(tab).filter(fn)[0]; }
+  function byId(tab, id) { return find(tab, function (r) { return r.id === String(id); }); }
+  function who(token) {
+    var t = String(token || '');
+    var m = t.length > 20 && find('Members', function (r) { return r.token === t; });
+    if (!m) fail('signin'); return m;
+  }
+  function mine(tab, id, me, col) {
+    var r = byId(tab, id);
+    if (!r || r[col || 'member'] !== me.id) fail('That isn\u2019t yours to change.');
+    return r;
+  }
+  function add(tab, row) { row.id = env.id(); if (TABS[tab].indexOf('at') > -1) row.at = env.now(); store.add(tab, row); return row; }
+  function hiddenKeys() {
+    var h = {}; store.all('Books').forEach(function (b) { if (b.hidden === '1') h[b.member + '|' + b.key] = 1; }); return h;
+  }
+  function canSee(n, me, hidden) { return n.member === me.id || (n.private !== '1' && !hidden[n.member + '|' + n.key]); }
+  function seeNote(id, me) {
+    var n = byId('Notes', id);
+    if (!n || !canSee(n, me, hiddenKeys())) fail('That note has been taken down.');
+    return n;
+  }
+  function state(me) {
+    var boss = me.keeper === '1', hid = hiddenKeys(), hidBooks = {}, seen = {};
+    var books = store.all('Books').filter(function (b) {
+      if (b.hidden === '1' && b.member !== me.id) { hidBooks[b.id] = 1; return false; } return true;
+    });
+    var notes = store.all('Notes').filter(function (n) { return canSee(n, me, hid) && (seen[n.id] = 1); });
+    books.forEach(function (b) { seen[b.id] = 1; });
+    return {
+      me: me.id, keeper: boss, clubCode: boss ? env.code() : '', taste: me.taste || '',
+      members: store.all('Members').map(function (m) {
+        var o = { id: m.id, pen: m.penName, character: m.character, ink: m.ink, hand: m.hand, persona: m.persona, keeper: m.keeper === '1', joined: m.joined };
+        if (boss || m.id === me.id) o.realName = m.realName;
+        return o;
+      }),
+      books: books,
+      log: store.all('Log').map(function (l) { return { member: l.member, bookId: hidBooks[l.bookId] ? '' : l.bookId, date: l.date, hour: l.hour, pages: l.pages }; }),
+      notes: notes,
+      replies: store.all('Replies').filter(function (r) { return seen[r.note]; }),
+      reactions: store.all('Reactions').filter(function (r) { return seen[r.target]; }),
+      knocks: store.all('Knocks').filter(function (k) { return k.to === me.id || k.from === me.id; })
+    };
+  }
+  function pin(p) { p = String(p || ''); if (!/^\d{4,8}$/.test(p)) fail('Your PIN needs 4 to 8 numbers.'); return p; }
+  function club(code) {
+    if (env.fails('club') >= 40) fail('Too many wrong codes. Try again in 10 minutes.');
+    if (txt(code, 40).toUpperCase() !== String(env.code()).toUpperCase()) { env.fail('club'); fail('That club code doesn\u2019t match. Check it with the shopkeeper.'); }
+  }
+  function same(a, b) { return txt(a, 60).toLowerCase() === txt(b, 60).toLowerCase(); }
+
+  var A = {
+    join: function (p) {
+      club(p.code);
+      var pen = txt(p.pen, 24), real = txt(p.real, 50), pw = pin(p.pin), all = store.all('Members');
+      if (pen.length < 2) fail('Choose a pen name with at least 2 letters.');
+      if (real.length < 2) fail('Add your real name. Only the shopkeeper sees it.');
+      if (pen.toLowerCase().split(/\s+/).some(function (w) { return w.length > 2 && real.toLowerCase().split(/\s+/).indexOf(w) > -1; })) fail('That pen name gives you away. Try one without your real name in it.');
+      if (all.some(function (m) { return same(m.penName, pen); })) fail('Someone already uses that pen name. Choose another, or sign in if it\u2019s yours.');
+      if (all.length >= 40) fail('The club is full.');
+      if (all.length < 12 && all.some(function (m) { return m.character === String(p.character); })) fail('Someone just took that character. Choose another.');
+      var salt = env.id();
+      var m = add('Members', { realName: real, penName: pen, character: txt(p.character, 20), ink: txt(p.ink, 10), hand: txt(p.hand, 10), persona: '', taste: '', keeper: all.length ? '' : '1', salt: salt, pinHash: env.hash(salt + pw), token: env.id() + env.id(), joined: env.now() });
+      return { token: m.token, me: m };
+    },
+    enter: function (p) {
+      club(p.code);
+      var pen = txt(p.pen, 24).toLowerCase(), pw = pin(p.pin);
+      if (env.fails(pen) >= 5) fail('Too many tries. Wait 10 minutes, then try again.');
+      var m = find('Members', function (r) { return same(r.penName, pen); });
+      if (m && !m.pinHash) { store.set('Members', m.id, { pinHash: env.hash(m.salt + pw) }); return { token: m.token, me: m }; }
+      if (!m || m.pinHash !== env.hash(m.salt + pw)) { env.fail(pen); fail('That pen name and PIN don\u2019t match.'); }
+      return { token: m.token, me: m };
+    },
+    taken: function (p) { club(p.code); return { raw: { taken: store.all('Members').map(function (m) { return m.character; }) } }; },
+    state: function () {},
+    me: function (p, me) {
+      var c = {};
+      if (p.ink) c.ink = txt(p.ink, 10);
+      if (p.hand) c.hand = txt(p.hand, 10);
+      if (p.persona) c.persona = txt(p.persona, 20);
+      if (p.taste) { c.taste = JSON.stringify(p.taste); if (c.taste.length > 8000) fail('That\u2019s too much to save.'); }
+      store.set('Members', me.id, c); for (var k in c) me[k] = c[k];
+    },
+    addBook: function (p, me) {
+      var t = txt(p.title, 160), k = key(t);
+      if (!k) fail('Add the book\u2019s title.');
+      var old = find('Books', function (b) { return b.member === me.id && b.key === k; });
+      var pages = num(p.pages, 9999), page = pages ? Math.min(num(p.page, 9999), pages) : num(p.page, 9999);
+      var st = p.status === 'want' ? 'want' : 'reading';
+      if (old) {
+        if (old.status === 'want' && st === 'reading') { store.set('Books', old.id, { status: st, started: txt(p.date, 10), page: String(page || old.page || 0), pages: String(pages || old.pages || 0) }); return; }
+        fail('That one is already on your shelf.');
+      }
+      add('Books', { member: me.id, key: k, title: t, author: txt(p.author, 100), pages: String(pages), page: String(page), status: st, rating: '', review: '', hidden: p.hidden ? '1' : '', started: st === 'want' ? '' : txt(p.date, 10), finished: '' });
+    },
+    book: function (p, me) {
+      var b = mine('Books', p.id, me), c = {};
+      if (p.status && ['reading','want','paused'].indexOf(p.status) > -1) { c.status = p.status; if (p.status === 'reading' && !b.started) c.started = txt(p.date, 10); }
+      if (p.hidden != null) c.hidden = p.hidden ? '1' : '';
+      if (p.pages != null) { c.pages = String(num(p.pages, 9999)); if (+c.pages && +b.page > +c.pages) fail('You\u2019re already on page ' + b.page + ', so the book needs at least that many.'); }
+      store.set('Books', b.id, c);
+    },
+    dropBook: function (p, me) {
+      var b = mine('Books', p.id, me); store.del('Books', function (r) { return r.id === b.id; });
+      store.del('Reactions', function (r) { return r.target === b.id; });
+    },
+    read: function (p, me) {
+      var b = mine('Books', p.id, me), d = txt(p.date, 10), to = num(p.page, 9999), from = +b.page || 0;
+      if (!/^\d{4}-\d\d-\d\d$/.test(d) || Math.abs(Date.parse(d + 'T12:00:00Z') - env.now()) > 2 * 864e5) fail('Your phone\u2019s date looks wrong. Check it and try again.');
+      if (!to) fail('Add the page you reached.');
+      if (+b.pages && to > +b.pages) fail('This book has ' + b.pages + ' pages. Check the number.');
+      var logs = store.all('Log').filter(function (l) { return l.bookId === b.id && l.date === d; }), diff = to - from;
+      if (diff > 0) {
+        if (logs[0]) store.set('Log', logs[0].id, { pages: String(+logs[0].pages + diff), hour: String(num(p.hour, 23)) });
+        else add('Log', { member: me.id, bookId: b.id, date: d, hour: String(num(p.hour, 23)), pages: String(diff) });
+      } else if (diff < 0 && logs[0]) {
+        var left = +logs[0].pages + diff;
+        if (left > 0) store.set('Log', logs[0].id, { pages: String(left) }); else store.del('Log', function (l) { return l.id === logs[0].id; });
+      }
+      var c = { page: String(to) };
+      if (b.status !== 'finished') { c.status = 'reading'; if (!b.started) c.started = d; }
+      store.set('Books', b.id, c);
+    },
+    finish: function (p, me) {
+      var b = mine('Books', p.id, me);
+      if (b.status !== 'finished' && +b.pages > +b.page) A.read({ id: b.id, page: b.pages, date: p.date, hour: p.hour }, me);
+      store.set('Books', b.id, { status: 'finished', rating: String(Math.min(5, Math.max(1, num(p.rating, 5)))), review: txt(p.review, 280), finished: b.finished || txt(p.date, 10) });
+    },
+    note: function (p, me) {
+      var t = txt(p.text, 600), k = key(p.title), to = '';
+      if (!t) fail('Write something on the slip first.');
+      if (!k) fail('Choose a book for this note.');
+      if (p.to) { if (!byId('Members', p.to) || p.to === me.id) fail('Choose someone to ask.'); to = String(p.to); }
+      var hid = hiddenKeys()[me.id + '|' + k];
+      if (to && hid) fail('You\u2019ve hidden this book, so a question about it would give it away.');
+      add('Notes', { member: me.id, key: k, title: txt(p.title, 160), page: String(num(p.page, 9999)), text: t, kind: to ? 'question' : 'note', to: to, private: !to && (p.private || hid) ? '1' : '' });
+    },
+    dropNote: function (p, me) {
+      var n = mine('Notes', p.id, me);
+      store.del('Notes', function (r) { return r.id === n.id; });
+      store.del('Replies', function (r) { return r.note === n.id; });
+      store.del('Reactions', function (r) { return r.target === n.id; });
+    },
+    reply: function (p, me) {
+      var n = seeNote(p.note, me), t = txt(p.text, 400); if (!t) fail('Write your reply first.');
+      add('Replies', { note: n.id, member: me.id, text: t });
+    },
+    dropReply: function (p, me) { var r = mine('Replies', p.id, me); store.del('Replies', function (x) { return x.id === r.id; }); },
+    react: function (p, me) {
+      if (WORDS.indexOf(p.word) < 0) fail('Choose one of the ink stamps.');
+      var b = byId('Books', p.target);
+      if (!(b && (b.hidden !== '1' || b.member === me.id))) seeNote(p.target, me);
+      var hit = function (r) { return r.target === p.target && r.member === me.id && r.word === p.word; };
+      if (find('Reactions', hit)) store.del('Reactions', hit); else add('Reactions', { target: p.target, member: me.id, word: p.word });
+    },
+    knock: function (p, me) {
+      var m = byId('Members', p.to), t = txt(p.text, 200);
+      if (!m || m.id === me.id) fail('Choose a friend to knock for.');
+      if (!t) fail('Add a few words to your knock.');
+      if (store.all('Knocks').filter(function (k) { return k.from === me.id && k.to === m.id && !k.reply && env.now() - k.at < 864e5; }).length >= 3) fail('You\u2019ve knocked three times today. Let them get to the door.');
+      add('Knocks', { from: me.id, to: m.id, text: t, reply: '' });
+    },
+    answer: function (p, me) { var k = mine('Knocks', p.id, me, 'to'); store.set('Knocks', k.id, { reply: txt(p.text, 200) || 'Heard you.' }); },
+    leave: function (p, me) {
+      if (me.keeper === '1') fail('The shopkeeper can\u2019t leave. Delete the Google Sheet to close the shop.');
+      var my = {}; store.all('Notes').forEach(function (n) { if (n.member === me.id) my[n.id] = 1; });
+      store.all('Books').forEach(function (b) { if (b.member === me.id) my[b.id] = 1; });
+      store.del('Replies', function (r) { return r.member === me.id || my[r.note]; });
+      store.del('Reactions', function (r) { return r.member === me.id || my[r.target]; });
+      store.del('Knocks', function (r) { return r.from === me.id || r.to === me.id; });
+      ['Notes','Books','Log'].forEach(function (t) { store.del(t, function (r) { return r.member === me.id; }); });
+      store.del('Members', function (r) { return r.id === me.id; });
+      return { raw: { left: true } };
+    }
+  };
+  return function (action, p) {
+    try {
+      if (!Object.prototype.hasOwnProperty.call(A, action)) fail('The shop doesn\u2019t know how to do that yet.');
+      p = p || {};
+      var open = action === 'join' || action === 'enter' || action === 'taken';
+      var me = open ? null : who(p.token), r = A[action](p, me) || {};
+      if (r.raw) return { ok: true, raw: r.raw };
+      return { ok: true, token: r.token || '', state: state(r.me || me) };
+    } catch (e) {
+      var m = String(e && e.message || e);
+      return m.indexOf('SHOP:') === 0 ? { ok: false, error: m.slice(5) } : { ok: false, error: 'The shop\u2019s ledger jammed. Try again in a minute.', detail: m };
+    }
+  };
+}
+
+/* title, author, pages (about), shelf, heart, mind, escape, craft (0-3), pace 1-5, depth 1-5, heavy 0-3, odd 0-3, why */
+const BOOKS = [
+['A Gentleman in Moscow','Amor Towles',462,'F',3,1,2,0,2,3,1,1,'A count is confined to one grand hotel and makes a whole life inside it.'],
+['Piranesi','Susanna Clarke',245,'F',1,2,3,0,3,3,1,3,'A gentle man lives alone in an endless house of statues and tides. Something is off.'],
+['Project Hail Mary','Andy Weir',476,'F',1,2,3,0,5,2,1,1,'A man wakes up alone on a spaceship and has to remember why he matters.'],
+['The House in the Cerulean Sea','TJ Klune',396,'F',3,0,3,0,3,1,0,1,'A by-the-book inspector visits an orphanage of magical children and softens.'],
+['Before the Coffee Gets Cold','Toshikazu Kawaguchi',213,'F',3,1,1,0,3,1,1,1,'A Tokyo café lets you visit the past, if you return before your cup cools.'],
+['Remarkably Bright Creatures','Shelby Van Pelt',360,'F',3,0,1,0,3,1,1,2,'A widow, a lost young man and a very opinionated octopus.'],
+['The Remains of the Day','Kazuo Ishiguro',258,'F',2,2,0,0,1,4,1,1,'A butler looks back on a life of duty and notices what it cost him.'],
+['Pachinko','Min Jin Lee',490,'F',3,2,1,0,3,3,3,0,'Four generations of a Korean family make a home in Japan, against the odds.'],
+['Pride and Prejudice','Jane Austen',400,'F',3,1,1,0,3,3,0,0,'Two proud people are wrong about each other, deliciously.'],
+['The Thursday Murder Club','Richard Osman',382,'F',2,1,2,0,4,1,1,1,'Four retirees solve cold cases over cake, until a fresh one turns up.'],
+['And Then There Were None','Agatha Christie',264,'F',0,2,3,0,5,2,2,1,'Ten strangers, one island, and a nursery rhyme that keeps coming true.'],
+['The Night Circus','Erin Morgenstern',400,'F',1,0,3,0,2,2,1,2,'A black-and-white circus opens only at night, and two magicians are bound to duel in it.'],
+['Gilead','Marilynne Robinson',247,'F',3,2,0,0,1,4,1,0,'An old pastor writes a long letter to his young son. Quiet and luminous.'],
+['The Hobbit','J.R.R. Tolkien',310,'F',1,0,3,0,3,2,0,1,'A homebody is talked into an adventure and comes back different.'],
+['Klara and the Sun','Kazuo Ishiguro',303,'F',2,2,1,0,2,3,1,2,'An artificial friend watches the humans she serves and tries to understand love.'],
+['The Guernsey Literary and Potato Peel Pie Society','Mary Ann Shaffer & Annie Barrows',290,'F',3,0,2,0,4,1,1,0,'Letters between a writer and an island book club that began as a wartime lie.'],
+['Crazy Rich Asians','Kevin Kwan',403,'F',1,0,3,0,5,1,0,0,'A professor meets her boyfriend\'s family in Singapore. They own rather a lot of it.'],
+['Small Things Like These','Claire Keegan',128,'F',3,2,0,0,2,4,2,0,'A coal merchant finds something at the convent and must decide what kind of man he is.'],
+['Smaller and Smaller Circles','F.H. Batacan',350,'F',1,3,1,0,4,3,3,1,'Two Jesuit priests in Manila hunt a killer nobody else is looking for.'],
+
+['The Screwtape Letters','C.S. Lewis',209,'C',0,3,1,1,3,3,1,2,'A senior demon coaches his nephew. You will recognise his tactics.'],
+['Knowing God','J.I. Packer',286,'C',1,3,0,1,1,5,0,0,'The difference between knowing about God and knowing Him, built slowly and well.'],
+['Gentle and Lowly','Dane Ortlund',224,'C',3,1,0,0,2,3,0,0,'A tender look at the heart of Christ toward tired and failing people.'],
+['The Hiding Place','Corrie ten Boom',272,'C',3,0,1,0,4,2,3,0,'A watchmaker\'s family hides Jews in their home, and faith survives the camps.'],
+['The Ruthless Elimination of Hurry','John Mark Comer',304,'C',1,1,0,3,4,2,0,0,'A burned-out pastor makes the case for a slower, more prayerful life.'],
+['The Pursuit of God','A.W. Tozer',128,'C',2,2,0,0,2,4,0,0,'Short, hungry chapters for anyone whose faith has gone flat.'],
+['Through Gates of Splendor','Elisabeth Elliot',288,'C',2,0,2,0,3,2,3,0,'Five missionaries, one river, and the wives who stayed to forgive.'],
+['The Prodigal God','Timothy Keller',166,'C',2,2,0,0,3,3,0,1,'A familiar parable, turned to face the older brother.'],
+['Desiring God','John Piper',368,'C',1,3,0,1,1,5,0,1,'The argument that your joy and God\'s glory are not rivals.'],
+['All of Grace','Charles Spurgeon',130,'C',2,1,0,0,2,3,0,0,'Spurgeon explains grace plainly, as if you were the only one in the room.'],
+['Twelve Ordinary Men','John MacArthur',224,'C',1,2,0,1,3,3,0,0,'Portraits of the disciples, flaws left in.'],
+['The Cost of Discipleship','Dietrich Bonhoeffer',320,'C',0,3,0,1,1,5,1,0,'Cheap grace versus costly grace, by a man who paid for it.'],
+['Mere Christianity','C.S. Lewis',227,'C',0,3,0,1,2,4,0,0,'Radio talks that became the clearest case many people have ever read.'],
+['Women of the Word','Jen Wilkin',160,'C',0,2,0,3,3,2,0,0,'A practical way to study the Bible with both heart and mind.'],
+['The Pilgrim\'s Progress','John Bunyan',320,'C',1,1,3,0,2,4,1,1,'A man with a heavy burden walks to a distant city. Every step means something.'],
+['Suffering Is Never for Nothing','Elisabeth Elliot',120,'C',3,2,0,0,3,3,2,0,'Short talks from someone who earned the right to speak about loss.'],
+['The Gospel Comes with a House Key','Rosaria Butterfield',240,'C',2,0,0,2,3,2,1,1,'What happens when your dinner table becomes your ministry.'],
+['The Practice of the Presence of God','Brother Lawrence',96,'C',2,1,0,2,2,3,0,1,'A monastery cook finds God among the pots and pans.'],
+
+['Good to Great','Jim Collins',320,'B',0,3,0,2,2,3,0,0,'Why some solid companies leap and others stay comfortable.'],
+['Thinking, Fast and Slow','Daniel Kahneman',499,'B',0,3,0,1,1,5,0,1,'How your mind fools you, from someone who spent his life catching it.'],
+['The Hard Thing About Hard Things','Ben Horowitz',304,'B',1,1,0,3,4,2,1,1,'Leading when there is no good option, without the pep talk.'],
+['Shoe Dog','Phil Knight',400,'B',2,0,3,1,5,2,0,0,'The founding of Nike, told like an adventure by someone nearly broke throughout.'],
+['Radical Candor','Kim Scott',336,'B',1,1,0,3,3,2,0,0,'How to care about people and still tell them the truth.'],
+['The Five Dysfunctions of a Team','Patrick Lencioni',229,'B',1,1,1,3,5,1,0,0,'A fable about a leadership team that is polite, talented and failing.'],
+['Never Split the Difference','Chris Voss',288,'B',0,1,2,3,5,2,1,1,'A hostage negotiator teaches you to ask for a raise.'],
+['Essentialism','Greg McKeown',272,'B',0,1,0,3,4,2,0,0,'For people who say yes too much and know it.'],
+['Creativity, Inc.','Ed Catmull',368,'B',2,2,1,2,3,3,0,1,'How Pixar protected fragile ideas from nice, well-meaning people.'],
+['Multipliers','Liz Wiseman',350,'B',0,2,0,3,3,2,0,0,'Why some leaders make everyone around them smarter.'],
+['Unreasonable Hospitality','Will Guidara',288,'B',3,0,1,2,5,1,0,1,'A restaurateur wins by giving people more than they expect, hot dogs included.'],
+['The Ride of a Lifetime','Robert Iger',272,'B',2,0,1,2,4,2,0,0,'Plain-spoken lessons from running Disney through its biggest bets.'],
+['Turn the Ship Around!','L. David Marquet',272,'B',0,1,1,3,4,2,0,0,'A submarine captain stops giving orders, and performance soars.'],
+['Bad Blood','John Carreyrou',352,'B',0,2,3,0,5,2,1,0,'The rise and collapse of Theranos. Reads like a thriller.'],
+['Range','David Epstein',352,'B',0,3,1,1,3,3,0,1,'Good news for generalists and people who changed their minds.'],
+['High Output Management','Andrew S. Grove',272,'B',0,2,0,3,2,3,0,0,'The manager\'s manual that other managers\' manuals borrow from.'],
+['The Culture Code','Daniel Coyle',304,'B',2,2,0,2,4,2,0,0,'What great groups do in the small moments.'],
+['The Psychology of Money','Morgan Housel',256,'B',1,2,0,2,5,2,0,0,'Short chapters on why smart people do odd things with money.'],
+
+['Becoming','Michelle Obama',448,'M',3,0,1,0,3,2,0,0,'From Chicago\'s South Side to the White House, warm and frank.'],
+['Born a Crime','Trevor Noah',304,'M',2,1,2,0,5,2,2,1,'Growing up in South Africa as proof of a crime, and somehow very funny.'],
+['When Breath Becomes Air','Paul Kalanithi',256,'M',3,2,0,0,3,4,3,0,'A surgeon becomes the patient and asks what makes a life worth living.'],
+['Educated','Tara Westover',352,'M',2,1,2,0,4,3,3,0,'A girl raised off the grid walks into a classroom at seventeen. Includes family abuse.'],
+['Atomic Habits','James Clear',320,'M',0,1,0,3,4,1,0,0,'Tiny changes, made stubbornly easy.'],
+['Outlive','Peter Attia',496,'M',0,3,0,3,2,4,1,0,'The long, careful case for training now for the decades ahead.'],
+['Man\'s Search for Meaning','Viktor E. Frankl',165,'M',2,3,0,0,3,4,3,0,'A psychiatrist survives the camps and writes about what kept people going.'],
+['Four Thousand Weeks','Oliver Burkeman',288,'M',1,3,0,2,4,3,0,1,'Time management for people who will, in fact, die. Oddly cheering.'],
+['Crying in H Mart','Michelle Zauner',256,'M',3,0,1,0,4,2,3,0,'A daughter finds her mother again through Korean food.'],
+['The Anthropocene Reviewed','John Green',304,'M',2,3,1,0,3,3,1,2,'Essays that rate the human world on a five-star scale, from sunsets to soda.'],
+['Braiding Sweetgrass','Robin Wall Kimmerer',408,'M',2,3,1,0,1,4,0,2,'A botanist writes about plants as teachers, and about gratitude.'],
+['Gift from the Sea','Anne Morrow Lindbergh',144,'M',2,2,0,0,2,3,0,0,'A busy mother goes to the beach alone and thinks clearly for once.'],
+['Bird by Bird','Anne Lamott',256,'M',2,1,0,2,4,2,1,1,'Advice on writing that turns out to be advice on getting through the day.'],
+['Wild','Cheryl Strayed',336,'M',2,0,3,0,4,2,2,1,'A grieving woman walks a thousand miles with boots that don\'t fit.'],
+['Tuesdays with Morrie','Mitch Albom',192,'M',3,1,0,0,5,1,2,0,'A dying professor holds one last class, for one student.'],
+['Wintering','Katherine May',256,'M',2,2,1,0,2,3,1,1,'On the fallow seasons of a life, and how to rest inside them.'],
+['Quiet','Susan Cain',352,'M',1,3,0,1,3,3,0,0,'The power of people who would rather listen first.'],
+['Ikigai','Héctor García & Francesc Miralles',208,'M',1,1,0,2,4,1,0,0,'Small habits and reasons for living from a village of very old people.']
+].map(b => ({ title:b[0], author:b[1], pages:b[2], shelf:b[3], pull:[b[4],b[5],b[6],b[7]], pace:b[8], depth:b[9], heavy:b[10], odd:b[11], why:b[12] }));
+
+const SHELVES = { F:'Fiction', C:'Faith', B:'Business', M:'Memoir and growth' };
+
+/* Each answer nudges: p = pull [heart, mind, escape, craft], pace, depth, heavy (most you can carry), odd, max pages, shelf bonus, avoid */
+const QUIZ = [
+{ q:'It\u2019s raining and you have one free hour. What should the book do?', a:[
+  ['Make me feel something',{p:[3,0,0,0]}],['Give me something to chew on',{p:[0,3,0,0]}],['Take me far away from here',{p:[0,0,3,0]}],['Help me fix a thing in my life',{p:[0,0,0,3]}]]},
+{ q:'Which first line makes you turn the page?', hint:'Go with your gut.', a:[
+  ['\u201cMy mother kept every letter except the one that mattered.\u201d',{p:[3,0,1,0]}],['\u201cMost of what we call luck is arithmetic we haven\u2019t done.\u201d',{p:[0,3,0,1]}],['\u201cThe map was wrong, which is how we knew it was genuine.\u201d',{p:[0,1,3,0],odd:1}],['\u201cStart with the drawer you\u2019re most afraid to open.\u201d',{p:[1,0,0,3]}]]},
+{ q:'Honestly, how do you read?', hint:'No one is checking. Well, your friends are, but not yet.', a:[
+  ['Five pages, then asleep',{pace:1,tempo:-2}],['Ten minutes between meetings',{pace:1,max:330,tempo:2}],['A few chapters whenever I can',{tempo:0}],['All weekend, cancel my plans',{depth:1,tempo:1,long:1}]]},
+{ q:'Think of the last book you gave up on. What went wrong?', a:[
+  ['It took forever to get going',{pace:2}],['It was too shallow',{depth:2,pace:-1,tempo:-1}],['It was too sad',{heavy:-1}],['It could have been an email',{max:300,p:[1,0,1,0]}]]},
+{ q:'A friend calls you in tears. What\u2019s your first move?', a:[
+  ['Just sit with them',{p:[2,0,0,0]}],['Ask what really happened',{p:[0,2,0,0],depth:1}],['Get them laughing and out of the house',{p:[0,0,2,0],pace:1}],['Make a plan, with steps',{p:[0,0,0,2]}]]},
+{ q:'How much heaviness can you carry right now?', a:[
+  ['Keep it light, please',{heavy:0,set:1}],['A lump in the throat is fine',{heavy:1,set:1}],['Some real sorrow, if it\u2019s worth it',{heavy:2,set:1}],['Break my heart',{heavy:3,set:1,p:[1,0,0,0]}]]},
+{ q:'At dinner, you order\u2026', a:[
+  ['The dish I always get',{odd:-2}],['A new dish at a place I trust',{odd:0}],['Whatever the next table is having',{odd:1}],['The thing nobody can pronounce',{odd:2}]]},
+{ q:'When you close the last page, what should be different?', a:[
+  ['I feel less alone',{p:[2,0,0,0]}],['I understand something I didn\u2019t',{p:[0,2,0,0],depth:1}],['I feel rested',{p:[0,0,2,0],heavyCap:1}],['I know what to do on Monday',{p:[0,0,0,2],bonus:'B'}],['I feel closer to God',{p:[1,1,0,0],bonus:'C'}]]},
+{ q:'How thick should it be?', a:[
+  ['Thin enough for a handbag',{max:215,hardMax:1}],['Normal book size',{max:350}],['Surprise me',{max:9999}]]},
+{ q:'Which shelves may I pull from today?', multi:'shelf', a:[['Fiction and novels','F'],['Faith and Christian living','C'],['Business and leadership','B'],['Memoir, wellness and growth','M']]},
+{ q:'Which of these have you read and loved?', hint:'This tells me the most. Skip it if none.', multi:'loved', a:null }
+];
+
+const PERSONAS = {
+  h1:['The Midnight Confidante','You read for the people. You finish fast, cry in public places and text someone about it at once.','Keep your next book within reach. You grieve endings badly.'],
+  h0:['The Slow Burner','You read the way other people keep friends, patiently and for years. You underline kindness.','Ten pages a night suits you better than a deadline.'],
+  m1:['The Curious Magpie','You collect ideas and bring them up at dinner. Half your sentences start with \u201cdid you know\u201d.','Read one book to the end before stealing from the next.'],
+  m0:['The Deep Diver','You like a book that argues back. You reread paragraphs on purpose.','Write in the margins. Your best thoughts arrive mid-page.'],
+  e1:['The Page Bolter','One more chapter is a lie you tell with love. You want out of this world by page five.','Start on a Friday. You know why.'],
+  e0:['The World Wanderer','You move into books and learn the street names. You are never in a hurry to come home.','Give a new world fifty pages before you judge the weather.'],
+  c1:['The Skimmer-in-Chief','You read between meetings and want the useful part now. You have quoted a book you didn\u2019t finish.','Pick one idea per chapter and use it that same day.'],
+  c0:['The Quiet Builder','You read to become someone, one small habit at a time. You actually do the exercises.','Keep one story beside the useful book. You need play too.']
+};
+const LOVED = ['Project Hail Mary','Pride and Prejudice','The Hobbit','Pachinko','Crazy Rich Asians','And Then There Were None','Mere Christianity','The Hiding Place','Gentle and Lowly','The Screwtape Letters','Atomic Habits','Becoming','Born a Crime','Quiet','Shoe Dog','Good to Great','Thinking, Fast and Slow','Man\'s Search for Meaning'];
+
+const sum = a => a.reduce((x,y)=>x+y,0);
+const cos = (a,b) => { const n=Math.sqrt(sum(a.map(x=>x*x))*sum(b.map(x=>x*x))); return n? sum(a.map((x,i)=>x*b[i]))/n : 0; };
+const normT = t => String(t).toLowerCase().replace(/^(the|a|an)\s+/,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+
+function readTaste(ans) {
+  const t = { p:[.5,.5,.5,.5], pace:3, depth:2.5, heavy:1, odd:.8, max:9999, hard:0, tempo:0, bonus:'', shelf:[], loved:[] };
+  let adj = 0, cap = 9;
+  QUIZ.forEach((q,i) => {
+    if (q.multi) { t[q.multi] = ans[i] || []; return; }
+    const e = q.a[ans[i]] && q.a[ans[i]][1]; if (!e) return;
+    if (e.p) e.p.forEach((v,j)=>t.p[j]+=v);
+    if (e.set) t.heavy = e.heavy; else if (e.heavy) adj += e.heavy;
+    if (e.heavyCap!=null) cap = e.heavyCap;
+    t.pace += e.pace||0; t.depth += e.depth||0; t.odd += (e.odd||0)*.6; t.tempo += e.tempo||0;
+    if (e.max) t.max = e.max===9999 ? (t.max===9999?9999:t.max+120) : Math.min(t.max,e.max);
+    if (e.hardMax) t.hard = e.max;
+    if (e.bonus) t.bonus = e.bonus;
+  });
+  t.heavy = Math.max(0, Math.min(3, t.heavy+adj, cap));
+  if (!t.shelf.length) t.shelf = ['F','C','B','M'];
+  return t;
+}
+function personaOf(t) {
+  const i = t.p.indexOf(Math.max(...t.p));
+  return 'hmec'[i] + ((t.tempo>0 || (t.tempo===0 && t.pace>3)) ? '1':'0');
+}
+const likeness = (a,b) => cos([...a.pull,a.pace*.4,a.depth*.4,a.heavy*.5,a.odd*.5],[...b.pull,b.pace*.4,b.depth*.4,b.heavy*.5,b.odd*.5]) + (a.shelf===b.shelf?.06:0);
+
+/* rated: [{title,rating}] from finished books. skips: [{title,why}] */
+function recommend(t, rated, skips, owned) {
+  const find = x => BOOKS.find(b=>normT(b.title)===normT(x));
+  const loved = [...t.loved.map(find), ...rated.filter(r=>r.rating>=4).map(r=>find(r.title))].filter(Boolean);
+  const cold = [...rated.filter(r=>r.rating<=2).map(r=>find(r.title)), ...skips.filter(s=>s.why==='mood').map(s=>find(s.title))].filter(Boolean);
+  const out = new Set([...t.loved, ...rated.map(r=>r.title), ...skips.map(s=>s.title), ...owned].map(normT));
+  let heavy=t.heavy, max=t.max;
+  skips.forEach(s=>{ const b=find(s.title); if(!b) return; if(s.why==='heavy') heavy=Math.max(0,Math.min(heavy,b.heavy-1)); if(s.why==='long') max=Math.min(max,Math.max(150,b.pages-40)); });
+  const scored = BOOKS.filter(b=>t.shelf.includes(b.shelf) && !out.has(normT(b.title))).map(b=>{
+    let s = cos(t.p,b.pull)*50;
+    s -= Math.abs(t.pace-b.pace)*3.5 + Math.abs(t.depth-b.depth)*3 + Math.abs(t.odd-b.odd)*2.5;
+    if (b.heavy>heavy) s -= (b.heavy-heavy)*18; else if (heavy===3 && b.heavy>=2) s += 5;
+    if (b.pages>max) s -= Math.min(40,(b.pages-max)*(t.hard?.5:.12));
+    if (t.bonus===b.shelf) s += 14;
+    let twin=null, best=0;
+    loved.forEach(l=>{ const k=likeness(l,b); if(k>best){best=k;twin=l;} });
+    if (twin) s += Math.max(0,best-.7)*60;
+    cold.forEach(c=>{ s -= Math.max(0,likeness(c,b)-.85)*50; });
+    return { b, s, twin: best>.9?twin:null, heavy, max };
+  }).sort((x,y)=>y.s-x.s);
+  const top = scored[0]; if (!top) return [];
+  const second = scored.slice(1).find(x=>x.b.shelf!==top.b.shelf && x.s>top.s-22) || scored[1];
+  const third = scored.filter(x=>x!==top&&x!==second).slice(0,12).sort((a,b)=>b.b.odd*6+b.s-(a.b.odd*6+a.s))[0];
+  return [top,second,third].filter(Boolean).map((x,i)=>({ book:x.b, kind:['Best match','Close second','Wild card'][i], reasons:reasons(t,x) }));
+}
+function reasons(t,x) {
+  const b=x.b, r=[], i=t.p.indexOf(Math.max(...t.p));
+  const all=[['There is plenty of heart in it.','You want to feel something, and this is all heart.'],['There is real thinking in it.','You asked for something to chew on, and this one argues well.'],['It gets you out of the house.','You wanted to be taken away, and this one goes far.'],['You\u2019ll come away with something to use.','You want something you can use, and this is practical.']];
+  if (x.twin) r.push('You loved '+x.twin.title+', and this has a similar spirit.');
+  if (b.pull[i]>=2) r.push(all[i][b.pull[i]-2]);
+  if (t.bonus==='C'&&b.shelf==='C') r.push('You want to finish it closer to God.');
+  if (t.pace>=4&&b.pace>=4) r.push('It moves quickly, so you won\u2019t stall.');
+  if (t.depth>=3.5&&b.depth>=4) r.push('It has the depth you missed last time.');
+  if (b.pages<=230) r.push('It\u2019s short, about '+b.pages+' pages.');
+  if (b.heavy===0&&x.heavy<=1) r.push('It won\u2019t weigh on you.');
+  if (b.heavy>=3) r.push('Heads-up: it deals with painful things.');
+  if (!r.length) r.push('It sits a step outside your usual, on purpose.');
+  return r.slice(0,3);
+}
+function clues(b) {
+  const c=[]; c.push(['Warm','Clever','Far away','Useful'][b.pull.indexOf(Math.max(...b.pull))]);
+  c.push(b.pace>=4?'Quick':b.pace<=2?'Unhurried':'Steady'); c.push(b.heavy>=2?'Bring tissues':b.odd>=2?'A little strange':b.pages<230?'Slim':'Good company'); return c;
+}
+
+const hashN = s => { let h=2166136261; for (const c of String(s)) h=Math.imul(h^c.charCodeAt(0),16777619); return h>>>0; };
+const CLOTH = [['#7d2f45','#f6dfc4'],['#22345c','#efd9a0'],['#59623f','#f6eccf'],['#b7793f','#2b1425'],['#d8c3a0','#4a2640'],['#31605f','#f3e3c4'],['#8a6a9a','#fff3dc'],['#c9a13f','#2b1b29'],['#3b2b4e','#e9c9d3'],['#a9523f','#fbe9cf']];
+const cloth = t => CLOTH[hashN(normT(t))%CLOTH.length];
+
+const eyes=(y,d=11,r=3,c='#2a1b29')=>`<circle cx="${50-d}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${50+d}" cy="${y}" r="${r}" fill="${c}"/>`;
+const specs=(y,d=12,c='#2a1b29')=>`<g fill="#fff8" stroke="${c}" stroke-width="2.2"><circle cx="${50-d}" cy="${y}" r="9"/><circle cx="${50+d}" cy="${y}" r="9"/><path d="M${50-d+9} ${y}h${2*d-18}" fill="none"/></g>`;
+const coat=(c,x='')=>`<path d="M12 112c0-28 14-37 38-37s38 9 38 37z" fill="${c}"/>${x}`;
+const CAST = {
+ fox:['The Fox with Overdue Books',()=>coat('#3a4a6b','<path d="M50 78l-12 34h24z" fill="#f3ecdd"/>')+`<path d="M22 18l8 30h40l8-30-22 14H44z" fill="#c9622f"/><path d="M20 46c0-14 60-14 60 0 0 16-18 34-30 38-12-4-30-22-30-38z" fill="#d9743a"/><path d="M21 50c8 2 18 8 29 32-14-5-28-20-29-32zM79 50c-8 2-18 8-29 32 14-5 28-20 29-32z" fill="#fbeedd"/>${specs(52)}${eyes(52,12,2.6)}<ellipse cx="50" cy="80" rx="5" ry="4" fill="#2a1b29"/>`],
+ owl:['The Owl Who Naps at Night',()=>coat('#7d2f45')+`<path d="M22 22c10 6 46 6 56 0 6 30 6 66-28 66S16 52 22 22z" fill="#8c6b4a"/><path d="M34 62c0 30 32 30 32 0z" fill="#d8b98b"/><circle cx="37" cy="46" r="14" fill="#f6e7c8"/><circle cx="63" cy="46" r="14" fill="#f6e7c8"/><path d="M27 47c5 5 15 5 20 0M53 47c5 5 15 5 20 0" stroke="#2a1b29" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M45 56h10l-5 10z" fill="#d99a35"/>`],
+ cat:['The Cat from Poetry',()=>coat('#d9ae5c')+`<path d="M23 14l3 36h48l3-36-19 17H42z" fill="#332838"/><ellipse cx="50" cy="54" rx="28" ry="25" fill="#3d3143"/><path d="M33 47q7-7 13 2-7 5-13-2zM67 47q-7-7-13 2 7 5 13-2z" fill="#c9dc6a"/><path d="M46 60h8l-4 4z" fill="#d98a92"/><path d="M50 64q-5 7-10 3M50 64q5 7 10 3M16 58l16 2M16 66l16-1M84 58l-16 2M84 66l-16-1" stroke="#cbbccb" stroke-width="1.6" fill="none"/>`],
+ hare:['The Hare Who Reads Slowly',()=>coat('#59623f')+`<path d="M35 42C22 2 38-6 44 38zM65 42C78 2 62-6 56 38z" fill="#cdb69b"/><path d="M37 36C30 12 38 8 42 36zM63 36c7-24-1-28-5 0z" fill="#e9b9ae"/><ellipse cx="50" cy="58" rx="24" ry="26" fill="#dcc8ae"/>${eyes(54,12,3.4)}<path d="M46 65h8l-4 4zM50 69v6" stroke="#8d4a50" stroke-width="2" fill="#c76a72"/><rect x="46" y="75" width="8" height="6" fill="#fff"/>`],
+ bear:['The Bear Who Cries at Endings',()=>coat('#a9523f')+`<circle cx="27" cy="30" r="12" fill="#6e4a35"/><circle cx="73" cy="30" r="12" fill="#6e4a35"/><circle cx="50" cy="52" r="32" fill="#835a40"/><ellipse cx="50" cy="65" rx="15" ry="12" fill="#d5b08a"/><ellipse cx="50" cy="59" rx="6" ry="4" fill="#2a1b29"/>${eyes(47,13,3.2)}<path d="M36 54c-5 8-4 11 0 11s5-3 0-11z" fill="#9fd0e6"/><path d="M44 70q6-4 12 0" stroke="#2a1b29" stroke-width="2" fill="none"/>`],
+ moth:['The Moth by the Lamp',()=>`<path d="M48 60C30 20 4 24 6 52c1 18 18 28 42 22zM52 60c18-40 44-36 42-8-1 18-18 28-42 22z" fill="#b9a2c4"/><path d="M48 74C26 76 18 90 26 104c10 8 20-8 22-24zM52 74c22 2 30 16 22 30-10 8-20-8-22-24z" fill="#8d7399"/><circle cx="25" cy="50" r="8" fill="#f0d79b"/><circle cx="75" cy="50" r="8" fill="#f0d79b"/><path d="M47 38Q38 14 26 16M53 38q9-24 21-22" stroke="#4a3550" stroke-width="3" fill="none"/><ellipse cx="50" cy="74" rx="9" ry="28" fill="#5a4462"/><circle cx="50" cy="44" r="13" fill="#6d5476"/>${eyes(44,6,3.4,'#ffeec2')}`],
+ crow:['The Crow Who Keeps Bookmarks',()=>coat('#26324a')+`<path d="M20 52c0-44 58-44 58-4 0 30-20 38-34 38S20 74 20 52z" fill="#26273a"/><path d="M68 44l32 12-32 10z" fill="#d9a13f"/><circle cx="58" cy="44" r="7" fill="#f3ecdd"/><circle cx="60" cy="44" r="3.4" fill="#2a1b29"/><path d="M84 58l-5 30 6-4 6 5 2-28z" fill="#b8324a"/><path d="M30 20l-8-12 16 6z" fill="#26273a"/>`],
+ moon:['The Moon on Her Night Off',()=>coat('#4a3a6b')+`<circle cx="50" cy="48" r="35" fill="#f3e6bd"/><circle cx="34" cy="32" r="5" fill="#e0cd98"/><circle cx="70" cy="62" r="7" fill="#e0cd98"/><circle cx="62" cy="26" r="3.5" fill="#e0cd98"/><path d="M32 48q6 5 12 0M56 48q6 5 12 0M42 62q8 8 16 0" stroke="#5a4462" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle cx="33" cy="57" r="5" fill="#efb9a0"/><circle cx="67" cy="57" r="5" fill="#efb9a0"/>`],
+ hog:['The Hedgehog with Opinions',()=>coat('#31605f')+`<path d="M50 8l7 9 9-7 3 11 11-3-1 12 11 2-6 10 10 6-9 7 7 9H8l7-9-9-7 10-6-6-10 11-2-1-12 11 3 3-11 9 7z" fill="#6b5140"/><ellipse cx="50" cy="60" rx="25" ry="24" fill="#ecd5b4"/>${eyes(54,10,3)}<path d="M35 46l10 4M65 46l-10 4" stroke="#2a1b29" stroke-width="2.6"/><circle cx="50" cy="65" r="5" fill="#2a1b29"/><path d="M44 75h12" stroke="#2a1b29" stroke-width="2.2"/>`],
+ ghost:['The Ghost of Chapter Three',()=>`<path d="M18 112V50c0-46 64-46 64 0v62l-11-9-10 9-11-9-11 9-10-9z" fill="#eef0f5"/>${eyes(46,11,4.4)}<ellipse cx="50" cy="61" rx="5" ry="7" fill="#2a1b29"/><path d="M28 78l22 6 22-6v20l-22 6-22-6z" fill="#8a2f45"/><path d="M50 84v20" stroke="#f3ecdd" stroke-width="2"/>`],
+ pot:['The Teapot Who Knows Everything',()=>`<path d="M78 56c24-10 24 34-4 32" stroke="#4f7f8c" stroke-width="8" fill="none"/><path d="M26 66C10 66 14 42 2 40l6-7c16 4 14 18 22 20z" fill="#4f7f8c"/><path d="M20 70c0-44 60-44 60 0 0 22-10 34-30 34S20 92 20 70z" fill="#6c9ca8"/><path d="M34 38h32c-2-12-30-12-32 0z" fill="#4f7f8c"/><circle cx="50" cy="25" r="5" fill="#d9ae5c"/>${eyes(66,11,3.4)}<path d="M42 78q8 7 16 0" stroke="#2a1b29" stroke-width="2.6" fill="none"/><path d="M8 26q-5-6 0-11t0-11" stroke="#fff9" stroke-width="3" fill="none"/>`],
+ octo:['The Octopus with Eight Books',()=>`<g fill="none" stroke="#a84a66" stroke-width="10" stroke-linecap="round"><path d="M32 66Q20 84 8 78M36 72q-6 24-18 28M46 76q0 20-6 30M68 66q12 18 24 12M64 72q6 24 18 28M54 76q0 20 6 30"/></g><ellipse cx="50" cy="42" rx="31" ry="35" fill="#c5607c"/><circle cx="38" cy="50" r="8" fill="#fff4e0"/><circle cx="62" cy="50" r="8" fill="#fff4e0"/>${eyes(51,12,3.6)}<path d="M43 65q7 6 14 0" stroke="#2a1b29" stroke-width="2.6" fill="none"/><rect x="0" y="62" width="14" height="19" fill="#22345c" transform="rotate(-14 7 71)"/><rect x="86" y="62" width="14" height="19" fill="#d9ae5c" transform="rotate(14 93 71)"/>`]
+};
+const portrait = id => `<svg viewBox="0 0 100 112" role="img" aria-label="${CAST[id]?CAST[id][0]:'Reader'}">${(CAST[id]||CAST.ghost)[1]()}</svg>`;
+
+/* stamps */
+const P = (d,x='') => `<path d="${d}" ${x}/>`;
+const GLYPH = {
+ match:P('M8 14h18v22H8zM30 10l11 4-7 22-9-3M13 20h8'), first:P('M10 8h28v32H10zM16 8v32M22 17h10M22 23h7'), lamp:P('M14 22l5-14h10l5 14zM24 22v15M16 40h16'), week:P('M24 6c-7 8-8 12-8 17a8 8 0 0016 0c0-5-1-9-8-17zM24 24v7M12 42h24'),
+ fifty:P('M10 38V14l14 6 14-6v24l-14 6zM24 20v24'), five:P('M10 34h28v7H10zM13 26h24v8H13zM9 18h26v8H9zM14 10h20v8H14z'), thou:P('M6 40l12-24 8 13 5-8 11 19zM34 8a4 4 0 100 8 4 4 0 000-8'),
+ end:P('M10 8h28v32H10zM17 24l5 6 10-12'), three:P('M9 12h8v28H9zM20 8h8v32h-8zM31 14l7-2 5 27-7 2z'), twelve:P('M8 40V14l16-8 16 8v26M8 40h32M18 40V26h12v14M15 18h4M29 18h4'),
+ knock:P('M14 42V12c0-8 20-8 20 0v30zM24 16v4M24 20a6 6 0 100 12 6 6 0 000-12'), notes:P('M10 38l3-10L32 9l7 7-19 19zM28 13l7 7M10 43h28'), shelf:P('M6 40h36M10 40V16h6v24M20 40V10h6v30M30 40l5-25 6 1-4 24'),
+ owl:P('M30 7a17 17 0 1011 24A15 15 0 0130 7zM12 10v6M9 13h6'), back:P('M8 24h24M24 14l10 10-10 10M40 8v32'), talk:P('M7 10h24v17H17l-6 6v-6H7zM35 18h6v16h-4v6l-6-6H21')
+};
+const STAMPS = [
+ ['match','Book matchmaker','Let the bookseller read you'],['first','Opening line','Logged your first pages'],['lamp','Three lamps','Read 3 days in a row'],['week','Seven lamps','Read 7 days in a row'],
+ ['fifty','Lost track of time','Read 50 pages in one day'],['five','Five hundred','Read 500 pages'],['thou','The thousandth page','Read 1,000 pages'],['end','The end','Finished a book'],
+ ['three','Hat trick','Finished 3 books'],['twelve','A book a month','Finished 12 books'],['shelf','Every shelf','Finished books from 3 shelves'],['notes','Margin scribbler','Left 10 notes'],
+ ['knock','Persistent knocker','Knocked 5 times'],['talk','Good company','Replied 10 times'],['owl','Lights out late','Read after 10 PM'],['back','You came back','Returned after a week away']
+];
+const INKS2=['#7d2f45','#22345c','#59623f','#96622b','#31605f','#5b4470'];
+function stampArt(id,i=STAMPS.findIndex(s=>s[0]===id)) {
+  const c=INKS2[i%INKS2.length]; let holes='';
+  for(let x=0;x<=10;x++) holes+=`<circle cx="${x*10}" cy="0" r="3.1"/><circle cx="${x*10}" cy="120" r="3.1"/>`;
+  for(let y=1;y<12;y++) holes+=`<circle cx="0" cy="${y*10}" r="3.1"/><circle cx="100" cy="${y*10}" r="3.1"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" width="500" height="600" aria-hidden="true"><defs><mask id="m${id}"><rect width="100" height="120" fill="#fff"/><g fill="#000">${holes}</g></mask></defs><g mask="url(#m${id})"><rect width="100" height="120" fill="#f3ecdd"/><rect x="9" y="9" width="82" height="102" fill="${c}"/><path d="M17 103V52a33 33 0 0166 0v51z" fill="#fff" opacity=".13"/><g transform="translate(20 29) scale(1.25)" fill="none" stroke="#ffe9bd" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">${GLYPH[id]}</g></g></svg>`;
+}
+
+/* scenes */
+function spinesSVG(x,y,w,seed,hs=34){ let s='',p=x,i=0; while(p<x+w-4){ const h=hashN(seed+i++),bw=5+h%6,bh=hs*(.62+((h>>>5)%36)/100); if(p+bw>x+w)break; s+=`<rect x="${p}" y="${y-bh}" width="${bw-.8}" height="${bh}" fill="${CLOTH[(h>>>9)%10][0]}"/>`; p+=bw; } return s; }
+function streetSVG(){
+  const bay=(x,k)=>`<rect x="${x}" y="392" width="104" height="190" fill="#2b1a12"/><rect x="${x+6}" y="398" width="92" height="178" fill="url(#glow)"/>${[448,504,560].map((y,i)=>spinesSVG(x+8,y,88,k+i,38)+`<rect x="${x+6}" y="${y}" width="92" height="5" fill="#6d4a2a"/>`).join('')}<path d="M${x+52} 398v178M${x+6} 486h92" stroke="#3a4229" stroke-width="5"/><rect x="${x-6}" y="582" width="116" height="92" fill="#4b5435"/><rect x="${x+8}" y="598" width="88" height="60" fill="none" stroke="#77815a" stroke-width="3"/>`;
+  let stars=''; for(let i=0;i<46;i++){const h=hashN('st'+i);stars+=`<circle cx="${h%390}" cy="${(h>>>9)%220}" r="${.6+(h>>>4)%3*.4}"/>`;}
+  return `<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101a36"/><stop offset=".7" stop-color="#3b2a55"/></linearGradient><linearGradient id="glow" x2="0" y2="1"><stop stop-color="#ffe3a0"/><stop offset="1" stop-color="#d98f3e"/></linearGradient><radialGradient id="pool"><stop stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>
+  <rect x="-200" width="800" height="844" fill="url(#sky)"/><g fill="#fff6dc">${stars}</g><circle cx="312" cy="82" r="27" fill="#f6e9c3"/><circle cx="301" cy="76" r="24" fill="#1c2143"/>
+  <path d="M-200 300V200h120l40-40 40 40v-30h60v40h70l30-34 34 34h50v-44h70l36 34h240v100z" fill="#1a1733"/>
+  <rect x="-200" y="262" width="800" height="430" fill="#4a2640"/><path d="M-200 262h800v16h-800z" fill="#6b4560"/>
+  <g fill="#1d1426"><rect x="40" y="290" width="0" height="0"/></g>
+  <rect x="14" y="312" width="362" height="380" fill="#59623f"/><rect x="4" y="306" width="382" height="14" fill="#77815a"/>
+  <rect x="26" y="328" width="338" height="48" fill="#2b1425"/><rect x="30" y="332" width="330" height="40" fill="none" stroke="#d9ae5c" stroke-width="1.5"/>
+  <text x="195" y="362" text-anchor="middle" font-family="Title,Georgia,serif" font-size="31" fill="#ffdc92">The Secret Bookshop</text>
+  ${bay(28,'a')}${bay(258,'b')}
+  <g transform="translate(284 478) scale(.9)"><path d="M10 26c-4-16 4-20 4-24l6 5h8l6-5c0 6 6 8 6 24 8 2 14-2 14-12 8 14-2 24-14 22H8z" fill="#241826"/></g>
+  <rect x="140" y="392" width="110" height="282" fill="#241018"/><rect x="146" y="398" width="98" height="276" fill="url(#glow)"/>
+  <g class="leaf"><rect x="146" y="398" width="98" height="276" fill="#7d2f45"/><path d="M158 500v-52a37 37 0 0174 0v52z" fill="url(#glow)"/><path d="M195 411v89M158 460h74" stroke="#7d2f45" stroke-width="4"/><path d="M158 560h74v98h-74z" fill="none" stroke="#a4546b" stroke-width="3"/><circle cx="232" cy="556" r="4.5" fill="#d9ae5c"/>
+  <g class="ring"><circle cx="195" cy="522" r="7" fill="#d9ae5c"/><path d="M195 526a12 13 0 11-.1 0" fill="none" stroke="#d9ae5c" stroke-width="4.5"/></g></g>
+  <rect x="124" y="674" width="142" height="12" fill="#a89a94"/><rect x="108" y="686" width="174" height="12" fill="#8b7d7a"/>
+  <rect x="-200" y="692" width="800" height="160" fill="#211a33"/><ellipse cx="195" cy="712" rx="210" ry="46" fill="url(#pool)"/><path d="M-200 740h800M-200 780h800M30 698l-20 42M110 698l-8 42M280 698l8 42M352 698l20 42M70 740l-20 40M170 740l-4 40M250 740l10 40M330 740l20 40" stroke="#33294a" stroke-width="2"/>
+  <path d="M132 400v-16M258 400v-16" stroke="#d9ae5c" stroke-width="3"/><circle cx="132" cy="408" r="9" fill="#ffe9b5"/><circle cx="258" cy="408" r="9" fill="#ffe9b5"/><circle cx="132" cy="408" r="38" fill="url(#pool)"/><circle cx="258" cy="408" r="38" fill="url(#pool)"/></svg>`;
+}
+function windowSVG(h){
+  const t=h>=5&&h<8?['#e9a98f','#f6d9a8',1]:h>=8&&h<16?['#8fc0d6','#e4efe2',0]:h>=16&&h<19?['#5b3f78','#f0a468',1]:['#121b3a','#45356b',2];
+  let st=''; if(t[2]===2) for(let i=0;i<30;i++){const k=hashN('w'+i);st+=`<circle cx="${60+k%280}" cy="${20+(k>>>8)%130}" r="${.7+(k>>>3)%3*.4}" fill="#fff6dc"/>`;}
+  return `<svg class="win" viewBox="0 0 400 306" aria-hidden="true"><defs><linearGradient id="ws" x2="0" y2="1"><stop stop-color="${t[0]}"/><stop offset=".75" stop-color="${t[1]}"/></linearGradient><clipPath id="wc"><path d="M52 306V150a148 130 0 01296 0v156z"/></clipPath></defs><path d="M36 306V150a164 146 0 01328 0v156z" fill="#59623f"/><g clip-path="url(#wc)"><rect width="400" height="306" fill="url(#ws)"/>${st}${t[2]===2?'<circle cx="276" cy="74" r="20" fill="#f6e9c3"/>':`<circle cx="276" cy="${t[2]?140:72}" r="22" fill="#fff1c4"/>`}<g transform="translate(0 -52)"><path d="M40 366V210h40l16-20 18 20h22v-34h36v40h26l22-26 22 26h20v-46l16-14 16 14v34h60v166z" fill="${t[2]===2?'#1b1838':'#6b5570'}"/><g fill="#ffdc92" opacity="${t[2]===0?0:.9}"><rect x="146" y="192" width="6" height="9"/><rect x="158" y="192" width="6" height="9"/><rect x="288" y="182" width="6" height="9"/><rect x="92" y="222" width="6" height="9"/><rect x="224" y="220" width="6" height="9"/></g></g></g><path d="M200 4v302M126 24v282M274 24v282M52 150h296" stroke="#59623f" stroke-width="7"/><path d="M52 306V150a148 130 0 01296 0v156" fill="none" stroke="#77815a" stroke-width="3"/></svg>`;
+}
+const PAPER = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="72"><g fill="none" stroke="#6b3f5e" stroke-width="1.6" opacity=".55"><path d="M32 60V22M32 48c-12 0-15-8-14-14 8 0 14 5 14 14zM32 38c12 0 15-8 14-14-8 0-14 5-14 14z"/><circle cx="32" cy="16" r="5"/></g></svg>')}")`;
+
+const SHOP_URL = 'https://script.google.com/macros/s/AKfycbyRzIgBavJ-S8HbB6rPTNOfhfqWpnAMGspy88AqOGVcAFb1RFE18HVW12kWPfmeUsDN/exec';
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mem = { get(k,d){ try{ const v=localStorage.getItem('sb_'+k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{localStorage.setItem('sb_'+k,JSON.stringify(v));}catch(e){} }, del(k){ try{localStorage.removeItem('sb_'+k);}catch(e){} } };
+const live = !!SHOP_URL;
+const iso = (d=new Date()) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dayNo = s => Math.round(Date.parse(s+'T12:00:00Z')/864e5);
+const today = () => dayNo(iso());
+const HANDS = { caveat:'Caveat', kalam:'Kalam', gochi:'Gochi', shadows:'Shadows' };
+const INKS = { plum:'#6b2347', navy:'#1f3a75', olive:'#4b5a22', rust:'#953c1b', teal:'#13605f', black:'#2a1b29' };
+const KNOCKS = ['Your book is telling people you broke up.','Page one called. It remembers you.','I\u2019m not angry. Your bookmark is just lonely.','Blink twice if the plot has you hostage.','The cat is sitting in your chair now.','Two pages. I\u2019ll even count slowly.','Your characters have been frozen mid-sentence for days.'];
+const ANSWERS = ['Reading right now, promise.','Tomorrow. Save my chair.','Life happened. Keep the lamp warm.','How dare you. (You\u2019re right.)'];
+const RATE = ['','Left it on a train','It was fine','Liked it','Loved it','Pressing it into people\u2019s hands'];
+
+let S=null, token=mem.get(live?'token':'ptoken',''), room=null, draft={}, busy=false, shareBlob=null, shareURL='';
+
+/* practice mode keeps everything in this browser */
+function localShop(){
+  const db = mem.get('db',null) || Object.fromEntries(Object.keys(TABS).map(t=>[t,[]]));
+  const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>b.toString(16).padStart(2,'0')).join('');
+  const store={ all:t=>db[t], add:(t,r)=>db[t].push(r), set:(t,id,c)=>{const r=db[t].find(x=>x.id===id); if(r) Object.assign(r,c);}, del:(t,f)=>{db[t]=db[t].filter(x=>!f(x));} };
+  let off=0;
+  const run=shopCore(store,{now:()=>Date.now()-off,id:rid,code:()=>'PRACTICE',hash:s=>'h'+hashN(s),fails:()=>0,fail(){}});
+  return { run(a,p){ const r=run(a,p); mem.set('db',db); return r; }, seed(meTok){
+    const free=c=>db.Members.some(m=>m.character===c)?Object.keys(CAST).find(k=>!db.Members.some(m=>m.character===k)&&!['cat','owl','bear'].includes(k)):c;
+    const J=(pen,real,character,ink,hand)=>run('join',{code:'PRACTICE',pen,real,pin:'0000',character:free(character),ink,hand}).token;
+    const at=(n,f)=>{ off=n*864e5; const d=new Date(Date.now()-off); f(iso(d)); off=0; };
+    const own=db.Members[0].penName.toLowerCase(), nm=n=>n.toLowerCase()===own?n+' II':n;
+    const a=J(nm('Velvet Comma'),'Pretend friend 1','cat','teal','gochi'), b=J(nm('Sir Reads-a-Bit'),'Pretend friend 2','owl','navy','kalam'), c=J(nm('Marmalade Jones'),'Pretend friend 3','bear','rust','shadows');
+    const bk=(t,title,author,pages,d)=>{ run('addBook',{token:t,title,author,pages,date:d}); return db.Books[db.Books.length-1].id; };
+    at(4,d=>{ const x=bk(a,'Piranesi','Susanna Clarke',245,d), y=bk(b,'Shoe Dog','Phil Knight',400,d); bk(c,'The Hobbit','J.R.R. Tolkien',310,d);
+      run('read',{token:a,id:x,page:40,date:d,hour:20}); run('read',{token:b,id:y,page:61,date:d,hour:21}); run('read',{token:c,id:db.Books[2].id,page:22,date:d,hour:9}); });
+    at(1,d=>{ run('read',{token:b,id:db.Books[1].id,page:118,date:d,hour:22}); run('note',{token:b,title:'Shoe Dog',page:112,text:'He owes the bank everything and still buys more shoes. I would have been sick in a bin.'}); });
+    at(0,d=>{ run('read',{token:a,id:db.Books[0].id,page:88,date:d,hour:7}); run('note',{token:a,title:'Piranesi',page:86,text:'I don\u2019t trust the Other. Nobody that tidy is good news.'}); run('me',{token:a,persona:'e0'}); run('me',{token:b,persona:'c1'}); run('me',{token:c,persona:'h0'});
+      run('knock',{token:a,to:db.Members[0].id,text:'I saved you the good chair. Are you coming or not?'}); });
+    mem.set('db',db);
+  }};
+}
+let shop=null;
+async function call(action,p={}){
+  const q={action,token,...p};
+  if(!live){ shop=shop||localShop(); return shop.run(action,q); }
+  try{ const r=await fetch(SHOP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q)}); return await r.json(); }
+  catch(e){ return {ok:false,error:'Can\u2019t reach the shop. Check your connection and try again.'}; }
+}
+async function act(action,p,after){
+  if(busy) return false; busy=true; document.body.classList.add('busy');
+  const before=S?earned(S.me):new Set();
+  const r=await call(action,p); busy=false; document.body.classList.remove('busy');
+  if(!r.ok){ if(r.error==='signin'){ signOut(); return false; } toast(r.error,1); return false; }
+  if(r.state){ S=r.state; mem.set('cache',S); }
+  const fresh=S?[...earned(S.me)].filter(x=>!before.has(x)):[];
+  if(after) after(r);
+  if(fresh.length&&action!=='join'&&action!=='enter') open_({v:'won',ids:fresh},true); else paint();
+  return true;
+}
+let tt; function toast(m,bad){ const t=$('#toast'); t.textContent=m; t.className=bad?'bad':''; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,bad?5200:2800); }
+
+/* reading the state */
+const me=()=>person(S.me), person=id=>S.members.find(m=>m.id===id)||{id,pen:'Someone who left',character:'ghost',ink:'black',hand:'caveat'};
+const booksOf=id=>S.books.filter(b=>b.member===id);
+const reading=id=>booksOf(id).filter(b=>b.status==='reading');
+const pct=b=>+b.pages?Math.min(100,Math.round(b.page/b.pages*100)):0;
+const daysOf=id=>[...new Set(S.log.filter(l=>l.member===id).map(l=>dayNo(l.date)))].sort((a,b)=>a-b);
+function streak(id){ const d=daysOf(id); let n=0,t=today(); if(!d.includes(t)) t--; while(d.includes(t)){n++;t--;} return n; }
+function lamp(id){ const d=daysOf(id); if(!d.length) return ['off','Lamp not lit yet']; const g=today()-d[d.length-1]; return g<=0?['lit','Read today']:g===1?['dim','Read yesterday']:['off','Dark for '+g+' days']; }
+function earned(id){
+  const s=new Set(), log=S.log.filter(l=>l.member===id), pages=sum(log.map(l=>+l.pages)), d=daysOf(id), fin=booksOf(id).filter(b=>b.status==='finished');
+  if(person(id).persona) s.add('match'); if(log.length) s.add('first');
+  let run=1,best=d.length?1:0; d.forEach((x,i)=>{ if(i){ run=x===d[i-1]+1?run+1:1; best=Math.max(best,run); if(x-d[i-1]>=7) s.add('back'); } });
+  if(best>=3) s.add('lamp'); if(best>=7) s.add('week');
+  const by={}; log.forEach(l=>by[l.date]=(by[l.date]||0)+ +l.pages); if(Object.values(by).some(x=>x>=50)) s.add('fifty');
+  if(pages>=500) s.add('five'); if(pages>=1000) s.add('thou');
+  if(fin.length) s.add('end'); if(fin.length>=3) s.add('three'); if(fin.length>=12) s.add('twelve');
+  if(new Set(fin.map(b=>(BOOKS.find(x=>normT(x.title)===normT(b.title))||{}).shelf).filter(Boolean)).size>=3) s.add('shelf');
+  if(S.notes.filter(n=>n.member===id).length>=10) s.add('notes'); if(S.replies.filter(r=>r.member===id).length>=10) s.add('talk');
+  if(id===S.me&&S.knocks.filter(k=>k.from===id).length>=5) s.add('knock');
+  if(log.some(l=>+l.hour>=22||+l.hour<4&&l.hour!=='')) s.add('owl');
+  return s;
+}
+const hand=(m,t)=>`<div class="hw h-${HANDS[m.hand]?m.hand:'caveat'}" style="color:${INKS[m.ink]||INKS.black}">${esc(t)}</div>`;
+function ago(t){ const d=today()-dayNo(iso(new Date(+t))); return d<=0?'today':d===1?'yesterday':d+' days ago'; }
+
+/* pieces */
+function cover(b,big,inner=''){ const [cb,cf]=cloth(b.title); return `<span class="cover ${big?'big':''}" style="--cb:${cb};--cf:${cf}"><b>${esc(b.title)}</b><i>${esc(b.author)}</i>${inner}</span>`; }
+function faceOut(b){ const p=pct(b); return `<button data-go="book:${esc(b.id)}" aria-label="${esc(b.title)}, page ${b.page||0}">${cover(b,0,`<span class="ribbon" style="height:${+b.pages?28+p*1.62:60}px"></span>`)}</button>`; }
+function spine(b){ const [cb,cf]=cloth(b.title),h=hashN(b.title); return `<button class="spine ${b.status==='want'?'want':''}" data-go="book:${esc(b.id)}" style="--cb:${cb};--cf:${cf};height:${146+h%40}px" aria-label="${esc(b.title)}, ${b.status==='want'?'want to read':b.status}"><span>${esc(b.title)}</span></button>`; }
+const mini=m=>`<span class="mini">${portrait(m.character)}</span>`;
+const real=m=>S.keeper&&m.realName&&m.id!==S.me?`<small>${esc(m.realName)}</small>`:'';
+function myPage(k){ const b=S.books.find(x=>x.member===S.me&&x.key===k); return b?(b.status==='finished'?99999:+b.page||0):null; }
+function sealed(n){ const p=myPage(n.key); return n.member!==S.me && n.kind!=='question' && +n.page && p!=null && p<+n.page && !peeks.has(n.id); }
+const peeks=new Set();
+function inks(target){ return `<div class="inks">${WORDS.map(w=>{ const r=S.reactions.filter(x=>x.target===target&&x.word===w); return `<button data-act="react" data-id="${esc(target)}" data-w="${w}" aria-pressed="${r.some(x=>x.member===S.me)}" ${r.length?`title="${esc(r.map(x=>person(x.member).pen).join(', '))}"`:''}>${w}${r.length?' '+r.length:''}</button>`; }).join('')}</div>`; }
+function slip(n,full){
+  const m=person(n.member);
+  if(sealed(n)) return `<div class="slip seal"><span class="wax">${esc(m.pen[0])}</span><div>${esc(m.pen)} left a note on page ${n.page} of <i>${esc(n.title)}</i>. You\u2019re on page ${myPage(n.key)}.</div><button class="link" data-act="peek" data-id="${esc(n.id)}">Break the seal anyway</button></div>`;
+  const src=`<div class="src">${mini(m)}<span>${n.kind==='question'?`<b>${esc(m.pen)}</b> asks <b>${n.to===S.me?'you':esc(person(n.to).pen)}</b> about <i>${esc(n.title)}</i>`:`<b>${n.member===S.me?'You':esc(m.pen)}</b>, ${+n.page?'page '+n.page+' of ':''}<i>${esc(n.title)}</i>`}${n.private==='1'?' (hidden from friends)':''}</span></div>`;
+  const rs=S.replies.filter(r=>r.note===n.id);
+  if(!full) return `<button class="slip" data-go="note:${esc(n.id)}">${src}${hand(m,n.text)}${rs.length?`<div class="small">${rs.length} ${rs.length===1?'reply':'replies'}</div>`:''}</button>`;
+  return `<div class="slip">${src}${hand(m,n.text)}<div class="small">${ago(n.at)}</div>${n.private==='1'?'':inks(n.id)}${rs.map(r=>`<div class="re">${hand(person(r.member),r.text)}<div class="small">${esc(person(r.member).pen)}, ${ago(r.at)}${r.member===S.me?` <button class="link" data-act="dropReply" data-id="${esc(r.id)}">Remove</button>`:''}</div></div>`).join('')}<div class="tail"><button class="link" data-go="note:${esc(n.id)}">Reply</button>${n.member===S.me?`<button class="link" data-act="dropNote" data-id="${esc(n.id)}">Throw away</button>`:''}</div></div>`;
+}
+const stamp=(id,has=true)=>{ const s=STAMPS.find(x=>x[0]===id); return `<${has?`button data-go="stamp:${id}"`:'div'} class="stamp ${has?'':'no'}">${stampArt(id)}<b>${s[1]}</b>${has?'':`<br>${s[2]}`}</${has?'button':'div'}>`; };
+
+/* the shop */
+function recs(){ let t=null; try{t=JSON.parse(S.taste||'null');}catch(e){} if(!t||!t.t) return null;
+  const mine=booksOf(S.me); return { t, list:recommend(t.t, mine.filter(b=>b.status==='finished').map(b=>({title:b.title,rating:+b.rating})), t.skips||[], mine.map(b=>b.title)) }; }
+function parcels(r){ return `<div class="parcels">${r.list.map((x,i)=>{ const o=(r.t.open||[]).includes(x.book.title); return o?`<button data-go="rec:${i}" aria-label="${esc(x.book.title)}">${cover(x.book).replace('style="','style="width:100%;height:170px;margin:0;')}</button>`:`<button class="parcel" data-act="unwrap" data-i="${i}"><span>${clues(x.book).join('<br>')}</span></button>`; }).join('')}</div>`; }
+function inbox(){
+  const u=S.me, out=[];
+  S.knocks.filter(k=>k.to===u&&!k.reply).forEach(k=>out.push(`<button class="slip" data-go="knock:${esc(k.id)}"><div class="src">${mini(person(k.from))}<span><b>${esc(person(k.from).pen)}</b> knocked ${ago(k.at)}</span></div>${hand(person(k.from),k.text)}</button>`));
+  S.notes.filter(n=>n.to===u&&!S.replies.some(r=>r.note===n.id&&r.member===u)).forEach(n=>out.push(slip(n)));
+  const seen=mem.get('seen',0);
+  S.replies.filter(r=>r.member!==u&&+r.at>seen&&S.notes.some(n=>n.id===r.note&&n.member===u)).forEach(r=>out.push(`<button class="slip" data-go="note:${esc(r.note)}"><div class="src">${mini(person(r.member))}<span><b>${esc(person(r.member).pen)}</b> wrote back</span></div>${hand(person(r.member),r.text)}</button>`));
+  S.knocks.filter(k=>k.from===u&&k.reply&&+k.at>Date.now()-3*864e5&&!mem.get('ack',[]).includes(k.id)).forEach(k=>out.push(`<button class="slip" data-act="ack" data-id="${esc(k.id)}"><div class="src">${mini(person(k.to))}<span><b>${esc(person(k.to).pen)}</b> answered your knock. Tap to put away.</span></div>${hand(person(k.to),k.reply)}</button>`));
+  return out;
+}
+function home(){
+  const m=me(), h=new Date().getHours(), cur=reading(S.me), rest=booksOf(S.me).filter(b=>b.status!=='reading').sort((a,b)=>(a.status==='want')-(b.status==='want'));
+  const others=S.members.filter(x=>x.id!==S.me), box=inbox(), r=recs(), st=streak(S.me), got=earned(S.me), L=lamp(S.me)[0];
+  const hey=h<5?'Still up':h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  const line=cur[0]?(L==='lit'?`Your lamp is on${st>1?`, ${st} days running`:''}.`:`You left off on page ${cur[0].page||0} of ${esc(cur[0].title)}.`):'The bookseller has a few ideas for you.';
+  const notes=S.notes.filter(n=>n.to!==S.me||S.replies.some(x=>x.note===n.id&&x.member===S.me)).sort((a,b)=>b.at-a.at).slice(0,5);
+  const counter=`<section class="bay">${r&&r.list.length?`<p class="empty" style="padding-bottom:0">Three books, wrapped for <b>${PERSONAS[m.persona]?PERSONAS[m.persona][0]:'you'}</b>. Tap one to unwrap it.</p>${parcels(r)}<div class="center"><button class="link" data-go="quiz">Ask me again</button></div>`:`<div class="empty center"><p class="lede" style="margin:4px 0 16px">Tell me about yourself and I\u2019ll wrap three books for you.</p><button class="btn" data-go="quiz">Find my next book</button></div>`}<div class="ledge"><h2 class="plate">The bookseller</h2></div></section>`;
+  const shelf=`<section class="bay"><div class="row">${cur.map(faceOut).join('')}${rest.map(spine).join('')}<button class="gap" data-go="add">Add a book</button></div><div class="ledge"><h2 class="plate">My shelf</h2></div></section>`;
+  $('#shop').innerHTML=`<header class="arch">${windowSVG(h)}<button class="mebtn" data-go="mecard" aria-label="My card">${portrait(m.character)}</button><div class="hello"><h1>${hey}, ${esc(m.pen)}</h1><p>${line}</p></div></header>
+  ${live?'':`<p class="note1">This is a practice shop with pretend friends. It saves on this phone only.</p>`}
+  ${box.length?`<section class="bay"><div class="slips">${box.join('')}</div><div class="ledge"><h2 class="plate">Under the door</h2></div></section>`:''}
+  ${cur.length?shelf+nook(others)+'':counter+shelf+nook(others)}
+  <section class="bay"><div class="slips">${notes.length?notes.map(n=>slip(n)).join(''):'<p>No notes yet. Open a book and leave the first one.</p>'}</div><div class="ledge"><h2 class="plate">Found between pages</h2></div></section>
+  ${cur.length?counter:''}
+  <section class="bay"><div class="drawer">${got.size?[...got].reverse().map(x=>stamp(x)).join(''):'<p class="empty" style="padding:6px">Your first stamp is waiting. Log a few pages to earn it.</p>'}</div><div class="center"><button class="link" data-go="stamps">See all ${STAMPS.length} stamps</button></div><div class="ledge"><h2 class="plate">Stamp drawer</h2></div></section>
+  <button class="btn bell" data-go="read">I read today</button>`;
+}
+function nook(o){ return `<section class="bay"><div class="nook">${o.map(x=>{ const l=lamp(x.id),c=reading(x.id)[0]; return `<button class="niche ${l[0]}" data-go="friend:${esc(x.id)}"><span class="hole">${portrait(x.character)}</span><b>${esc(x.pen)}</b><small>${l[1]}</small></button>`; }).join('')}<button class="niche" data-go="invite"><span class="hole" style="display:grid;place-items:center;aspect-ratio:100/112;font-size:17px;padding:8px;color:var(--bone)">Empty chair</span><b>Invite a friend</b></button></div><div class="ledge"><h2 class="plate">The reading nook</h2></div></section>`; }
+
+/* rooms */
+const back=`<button class="back" data-act="back">Back to the shop</button>`;
+const R={
+  book(id){ const b=S.books.find(x=>x.id===id); if(!b) return null; const own=b.member===S.me, p=pct(b), m=person(b.member);
+    const ns=S.notes.filter(n=>n.key===b.key).sort((x,y)=>(+x.page||0)-(+y.page||0)||x.at-y.at), others=S.books.filter(x=>x.key===b.key&&x.member!==b.member);
+    const status={reading:`Page ${b.page||0}${+b.pages?' of '+b.pages:''}`,finished:`Finished. ${RATE[+b.rating]||''}.`,want:'On the wish list',paused:`Resting on page ${b.page||0}`}[b.status];
+    return `${back}<div class="hero">${cover(b,1,b.status==='reading'?`<span class="ribbon" style="height:${+b.pages?30+p*2:80}px"></span>`:'')}<div><h1>${esc(b.title)}</h1><p class="lede">${esc(b.author)}</p><p style="margin-top:8px">${own?'':`<b>${esc(m.pen)}</b><br>`}${status}</p></div></div>
+    ${b.status!=='want'&&+b.pages?`<div class="meter"><i style="width:${p}%"></i></div>`:''}
+    ${b.review?`<div class="slip" style="margin-top:16px">${hand(m,b.review)}</div>`:''}
+    ${own?`<div class="acts">${b.status==='finished'?`<button class="btn" data-go="share:book:${esc(b.id)}">Make a post</button>`:b.status==='reading'?`<button class="btn" data-go="read:${esc(b.id)}">Mark my page</button><button class="btn dark" data-go="finish:${esc(b.id)}">I finished it</button>`:`<button class="btn" data-act="status" data-id="${esc(b.id)}" data-s="reading">Start reading</button>`}</div>`
+      :`<div class="card" style="margin-top:18px;padding:10px 14px 14px"><div class="small">Cheer ${esc(m.pen)} on</div>${inks(b.id)}</div><div class="acts"><button class="btn" data-go="ask:${esc(b.member)}:${esc(b.id)}">Ask about it</button>${S.books.some(x=>x.member===S.me&&x.key===b.key)?'':`<button class="btn dark" data-act="copyBook" data-id="${esc(b.id)}">Read it too</button>`}</div>`}
+    ${own&&S.reactions.some(r=>r.target===b.id)?`<p style="margin-top:16px">${S.reactions.filter(r=>r.target===b.id).map(r=>`<b>${esc(person(r.member).pen)}</b>: ${r.word}`).join('<br>')}</p>`:''}
+    ${others.length?`<p style="margin-top:16px">Also reading: ${others.map(x=>`${x.member===S.me?'you':esc(person(x.member).pen)} (${x.status==='finished'?'finished':'page '+(x.page||0)})`).join(', ')}</p>`:''}
+    <h2>In the margins</h2>${ns.length?`<div class="margin">${ns.map(n=>`<div class="at"><span class="pg">${+n.page||''}</span>${slip(n,1)}</div>`).join('')}</div>`:'<p>Nobody has written in this one yet.</p>'}
+    ${own||S.books.some(x=>x.member===S.me&&x.key===b.key)?composer(b):''}
+    ${own?`<div class="acts" style="margin-top:34px">${b.status==='reading'?`<button class="link" data-act="status" data-id="${esc(b.id)}" data-s="paused">Rest this book</button>`:''}<button class="link" data-act="hide" data-id="${esc(b.id)}" data-v="${b.hidden==='1'?'':'1'}">${b.hidden==='1'?'Show to friends':'Hide from friends'}</button><button class="link" data-act="dropBook" data-id="${esc(b.id)}">Take off my shelf</button></div>${b.hidden==='1'?'<p>Friends can see that you read today, but not this book or its notes.</p>':''}`:''}`; },
+  note(id){ const n=S.notes.find(x=>x.id===id); if(!n) return null; const b=S.books.find(x=>x.key===n.key&&x.member===S.me)||S.books.find(x=>x.key===n.key&&x.member===n.member);
+    return `${back}<h1>${n.kind==='question'?'A question':'A note'} in <i>${esc(n.title)}</i></h1><div style="margin-top:20px">${slip(n,1)}</div>${sealed(n)||n.private==='1'?'':`<form class="card" style="margin-top:16px" data-form="reply" data-id="${esc(id)}"><label class="f" style="margin:0">Your reply<textarea class="in" name="text" maxlength="400" required></textarea></label><button class="btn wide" style="margin-top:12px">Send reply</button></form>`}${b?`<div class="acts"><button class="link" data-go="book:${esc(b.id)}">Open the book</button></div>`:''}`; },
+  read(id){ const c=reading(S.me); if(!c.length) return `${back}<h1>Which book?</h1><p class="lede">Your shelf has nothing open yet.</p><div class="acts"><button class="btn" data-go="add">Add a book</button><button class="btn dark" data-go="quiz">Find my next book</button></div>`;
+    if(!id&&c.length>1) return `${back}<h1>Which one did you read?</h1><div class="row" style="padding-left:0">${c.map(b=>faceOut(b).replace('book:','read:')).join('')}</div>`;
+    const b=c.find(x=>x.id===id)||c[0]; return `${back}<form data-form="read" data-id="${esc(b.id)}"><h1>What page are you on?</h1><p class="lede"><i>${esc(b.title)}</i>. Last time you were on ${b.page||0}.</p><div class="num"><button type="button" data-act="step" data-n="-1" aria-label="One page less">−1</button><input name="page" id="pg" inputmode="numeric" pattern="[0-9]*" value="${b.page||0}" aria-label="Page"><button type="button" data-act="step" data-n="5" aria-label="Five pages more">+5</button></div>${+b.pages?`<input type="range" id="pgr" min="0" max="${b.pages}" value="${b.page||0}" aria-label="Page slider"><p class="center">of ${b.pages}</p>`:''}
+    <div class="card" style="margin-top:18px"><label class="f" style="margin:0">Anything to say about it?<small>Optional. A reaction, a line you loved, a complaint.</small><textarea class="in h-${me().hand}" name="text" maxlength="600"></textarea></label><label class="chk"><input type="checkbox" name="private"> Hide this note from friends</label></div><button class="btn wide" style="margin-top:18px">Light my lamp</button></form>`; },
+  finish(id){ const b=S.books.find(x=>x.id===id); if(!b) return null; return `${back}<h1>You finished it. Well?</h1><p class="lede"><i>${esc(b.title)}</i></p><form data-form="finish" data-id="${esc(id)}"><div class="rates">${[5,4,3,2,1].map(n=>`<button type="button" class="opt sm" data-act="rate" data-n="${n}" aria-pressed="${draft.rate===n}">${RATE[n]}</button>`).join('')}</div><div class="card" style="margin-top:16px"><label class="f" style="margin:0">One line for the next reader<textarea class="in h-${me().hand}" name="review" maxlength="280"></textarea></label></div><button class="btn wide" style="margin-top:16px">Put it on my shelf</button></form>`; },
+  friend(id){ const m=person(id); if(!S.members.some(x=>x.id===id)) return null; const l=lamp(id), bs=booksOf(id), c=bs.filter(b=>b.status==='reading'), g=earned(id), st=streak(id), ns=S.notes.filter(n=>n.member===id&&n.kind==='note').sort((a,b)=>b.at-a.at).slice(0,4);
+    return `${back}<div class="hero"><div class="face">${portrait(m.character)}</div><div><h1>${esc(m.pen)}</h1><p style="margin-top:6px">${CAST[m.character]?CAST[m.character][0]:''}${m.keeper?'<br>Keeps the shop':''}</p><p style="margin-top:6px"><b>${l[1]}</b>${st>1?`, ${st} in a row`:''}</p></div></div>
+    ${S.keeper&&m.realName?`<p class="note1" style="margin:16px 0 0">${esc(m.realName)}. Only you can see this.</p>`:''}
+    ${PERSONAS[m.persona]?`<p class="lede" style="margin-top:16px"><b>${PERSONAS[m.persona][0]}.</b> ${PERSONAS[m.persona][1]}</p>`:''}
+    <h2>${l[0]==='lit'?'Send a knock anyway':'Knock on the door'}</h2><div class="hits">${pickKnocks(id).map(k=>`<button class="opt sm" data-act="knock" data-id="${esc(id)}" data-t="${esc(k)}">${k}</button>`).join('')}</div><form data-form="knock" data-id="${esc(id)}" style="margin-top:10px"><input class="in" name="text" maxlength="200" placeholder="Or write your own" aria-label="Your own knock" required><button class="btn wide" style="margin-top:10px">Knock</button></form>
+    <h2>On the nightstand</h2>${bs.length?`<div class="row" style="padding-left:0">${c.map(faceOut).join('')}${bs.filter(b=>b.status!=='reading').map(spine).join('')}</div>`:'<p>Nothing on the shelf yet.</p>'}<button class="btn dark" style="margin-top:16px" data-go="ask:${esc(id)}">Ask a question</button>
+    ${ns.length?`<h2>Recent notes</h2><div class="slips" style="padding:0">${ns.map(n=>slip(n)).join('')}</div>`:''}
+    ${g.size?`<h2>Stamps</h2><div class="drawer" style="padding-left:0">${[...g].map(x=>stamp(x).replace(/<button data-go="[^"]*"/,'<div').replace('</button>','</div>')).join('')}</div>`:''}`; },
+  ask(a){ const [id,bid]=a.split(':'), m=person(id), bs=booksOf(id), b=bs.find(x=>x.id===bid)||bs.find(x=>x.status==='reading')||bs[0];
+    return `${back}<h1>Ask ${esc(m.pen)}</h1>${b?`<form class="card" style="margin-top:18px" data-form="ask" data-id="${esc(id)}"><label class="f" style="margin:0">About<select class="in" name="title">${bs.map(x=>`<option ${x===b?'selected':''}>${esc(x.title)}</option>`).join('')}</select></label><label class="f">Your question<small>The whole club can see it and join in.</small><textarea class="in h-${me().hand}" name="text" maxlength="600" required placeholder="Would you lend this to your mother?"></textarea></label><button class="btn wide" style="margin-top:14px">Slip it under the door</button></form>`:`<p class="lede">There\u2019s no book on this shelf to ask about yet. Try a knock instead.</p>`}`; },
+  knock(id){ const k=S.knocks.find(x=>x.id===id); if(!k) return null; const m=person(k.from); return `${back}<div class="hero"><div class="face">${portrait(m.character)}</div><h1>${esc(m.pen)} is at the door</h1></div><div class="slip" style="margin:18px 0">${hand(m,k.text)}</div>${k.reply?'<p>You answered this one.</p>':`<div class="hits">${ANSWERS.map(t=>`<button class="opt sm" data-act="answer" data-id="${esc(id)}" data-t="${esc(t)}">${t}</button>`).join('')}</div><form data-form="answer" data-id="${esc(id)}" style="margin-top:10px"><input class="in" name="text" maxlength="200" placeholder="Or write your own" aria-label="Your answer" required><button class="btn wide" style="margin-top:10px">Answer</button></form>`}`; },
+  add(){ return `${back}<h1>Add a book</h1><form class="card" style="margin-top:16px" data-form="find"><label class="f" style="margin:0">Title<input class="in" name="q" id="q" required autocomplete="off" value="${esc(draft.q||'')}"></label><button class="btn wide" style="margin-top:12px">Look it up</button></form><div id="hits" class="hits"></div>
+    <form class="card" style="margin-top:18px" data-form="add"><div class="small">Or fill it in yourself</div><label class="f">Title<input class="in" name="title" id="at" required maxlength="160"></label><label class="f">Author<input class="in" name="author" id="aa" maxlength="100"></label><label class="f">How many pages?<input class="in" name="pages" id="ap" inputmode="numeric" pattern="[0-9]*"></label><label class="f">Already on page<input class="in" name="page" inputmode="numeric" pattern="[0-9]*" placeholder="0"></label><label class="chk"><input type="checkbox" name="want"> I haven\u2019t started it yet</label><label class="chk"><input type="checkbox" name="hidden"> Hide this book from friends</label><button class="btn wide" style="margin-top:14px">Put it on my shelf</button></form>`; },
+  quiz(){ const i=draft.i||0,q=QUIZ[i],a=draft.ans||[]; const pile=`<div class="pile" role="img" aria-label="Question ${i+1} of ${QUIZ.length}">${QUIZ.map((_,j)=>`<i style="${j<i?`background:${CLOTH[j%10][0]};height:${24+hashN('p'+j)%20}px`:'height:8px'}"></i>`).join('')}</div>`;
+    const list=q.multi==='loved'?LOVED.map(t=>[t,t]):q.a;
+    return `<button class="back" data-act="${i?'qback':'back'}">${i?'Previous question':'Back to the shop'}</button>${pile}<h1>${q.q}</h1>${q.hint?`<p class="lede">${q.hint}</p>`:''}<div class="opts" ${q.multi==='loved'?'style="gap:8px"':''}>${list.map((o,j)=>q.multi?`<button class="opt sm" data-act="qmulti" data-v="${esc(o[1])}" aria-pressed="${(a[i]||[]).includes(o[1])}">${esc(o[0])}</button>`:`<button class="opt" data-act="qpick" data-j="${j}" aria-pressed="${a[i]===j}">${o[0]}</button>`).join('')}</div>${q.multi?`<button class="btn wide" style="margin-top:18px;position:sticky;bottom:14px" data-act="qnext">${q.multi==='loved'?((a[i]||[]).length?'Wrap my books':'None of these, wrap my books'):(a[i]||[]).length?'These shelves':'Any shelf is fine'}</button>`:''}`; },
+  result(){ const p=PERSONAS[me().persona], r=recs(); if(!p||!r) return null; return `${back}<div class="card center"><div class="small">The bookseller has read you. You are</div><h1 style="margin:8px 0 10px">${p[0]}</h1><p>${p[1]}</p><p style="margin-top:10px"><b>${p[2]}</b></p><button class="link" data-go="share:persona">Make a post</button></div><h2 class="center">Three books, wrapped for you</h2><p class="center">Tap one to unwrap it.</p>${parcels(r)}<div class="acts" style="justify-content:center"><button class="link" data-go="quiz">Ask me again</button></div>`; },
+  rec(i){ const r=recs(), x=r&&r.list[i]; if(!x) return null; const b=x.book; return `${back}<div class="hero">${cover(b,1)}<div><p style="color:var(--glow)">${x.kind}</p><h1>${esc(b.title)}</h1><p class="lede">${esc(b.author)}</p><p>About ${b.pages} pages</p></div></div><p class="lede" style="margin-top:20px">${b.why}</p><h2>Why this one</h2>${x.reasons.map(t=>`<p style="margin-top:5px">${esc(t)}</p>`).join('')}<div class="acts"><button class="btn" data-act="takeRec" data-i="${i}" data-s="reading">Start reading it</button><button class="btn dark" data-act="takeRec" data-i="${i}" data-s="want">Save for later</button></div><h2>Not for you?</h2><p>Tell me why and I\u2019ll wrap something better.</p><div class="hits">${[['read','I\u2019ve read it'],['long','Too long'],['heavy','Too heavy'],['mood','Not my thing']].filter(w=>w[0]!=='heavy'||b.heavy>0).map(w=>`<button class="opt sm" data-act="skip" data-i="${i}" data-w="${w[0]}">${w[1]}</button>`).join('')}</div>`; },
+  stamps(){ const g=earned(S.me); return `${back}<h1>Stamp drawer</h1><p class="lede">${g.size} of ${STAMPS.length} collected. Tap one to post it.</p><div class="grid" style="margin-top:22px">${STAMPS.map(s=>stamp(s[0],g.has(s[0]))).join('')}</div>`; },
+  won(){ const ids=room.ids, s=STAMPS.find(x=>x[0]===ids[0]); return `${back}<div class="center"><div class="big-stamp">${stampArt(s[0])}</div><h1>${s[1]}</h1><p class="lede">${s[2]}.</p>${ids.length>1?`<p style="margin-top:12px">You also earned ${ids.slice(1).map(i=>STAMPS.find(x=>x[0]===i)[1]).join(' and ')}.</p>`:''}<div class="acts"><button class="btn" data-go="share:stamp:${s[0]}">Make a post</button></div></div>`; },
+  stamp(id){ const s=STAMPS.find(x=>x[0]===id); return s&&`${back}<div class="center"><div class="big-stamp">${stampArt(id)}</div><h1>${s[1]}</h1><p class="lede">${s[2]}.</p><div class="acts"><button class="btn" data-go="share:stamp:${id}">Make a post</button></div></div>`; },
+  share(){ return `${back}<div class="center"><h1>Ready to post</h1><p class="lede">Your pen name isn\u2019t on it, so you stay a mystery.</p><div class="pick" style="justify-content:center"><button data-act="size" data-h="1350" aria-pressed="${(draft.h||1350)===1350}">Post</button><button data-act="size" data-h="1920" aria-pressed="${draft.h===1920}">Story</button></div><div id="pv" class="preview" style="min-height:300px"></div><div class="acts"><button class="btn" id="sh" data-act="send" disabled>Share or save</button></div></div>`; },
+  invite(){ const link=location.origin+location.pathname; return `${back}<h1>Invite a friend</h1><p class="lede">They choose a pen name and a character. Everyone else sees only that. ${S.keeper?'You':'The shopkeeper'} can see who they really are.</p><div class="card" style="margin-top:18px">${!live?'<p>Invites start working once the shop is connected to its Google Sheet.</p>':S.clubCode?`<p>Club code</p><h1>${esc(S.clubCode)}</h1><button class="btn wide" style="margin-top:14px" data-act="sendInvite">Send the invitation</button>`:`<p>Ask the shopkeeper for the club code, then send your friend this link:</p><p style="overflow-wrap:anywhere;margin-top:8px"><b>${esc(link)}</b></p>`}</div>`; },
+  mecard(){ const m=me(); return `${back}<div class="hero"><div class="face">${portrait(m.character)}</div><div><h1>${esc(m.pen)}</h1><p style="margin-top:6px">${CAST[m.character]?CAST[m.character][0]:''}</p>${PERSONAS[m.persona]?`<p style="margin-top:6px"><b>${PERSONAS[m.persona][0]}</b></p>`:''}</div></div><div class="card" style="margin-top:20px"><h2 style="margin-top:0">My handwriting</h2>${handPick(m)}</div>
+    <h2>Who can see what</h2><p>${S.keeper?'You keep the shop, so you can see everyone\u2019s real name next to their pen name. Nobody else can.':'Your friends see your pen name and character. Only the shopkeeper sees your real name.'}</p><p style="margin-top:8px">Hidden books and notes stay hidden from the club. They\u2019re saved in the shopkeeper\u2019s Google Sheet, so ${S.keeper?'you could open them there.':'the shopkeeper could open them there.'}</p>
+    <div class="acts"><button class="link" data-act="out">Sign out</button>${S.keeper?'':'<button class="link" data-act="leave">Leave the club and erase my things</button>'}${live?'':'<button class="link" data-act="reset">Start the practice shop over</button>'}</div>`; }
+};
+function composer(b){ return `<form class="card" style="margin-top:22px" data-form="note" data-title="${esc(b.title)}"><label class="f" style="margin:0">Leave a note<textarea class="in h-${me().hand}" name="text" maxlength="600" required placeholder="What just happened?"></textarea></label><label class="f">On page<input class="in" name="page" inputmode="numeric" pattern="[0-9]*" value="${myPage(b.key)===99999?'':myPage(b.key)||''}"><small>Friends who haven\u2019t reached it see a wax seal.</small></label><label class="chk"><input type="checkbox" name="private"> Hide this note from friends</label><button class="btn wide" style="margin-top:10px">Tuck it in</button></form>`; }
+function handPick(m){ return `<div class="pick">${Object.keys(HANDS).map(h=>`<button type="button" class="h-${h}" data-act="hand" data-v="${h}" aria-pressed="${m.hand===h}">Dear reader</button>`).join('')}</div><div class="pick">${Object.keys(INKS).map(k=>`<button type="button" class="dot" style="background:${INKS[k]}" data-act="ink" data-v="${k}" aria-label="${k} ink" aria-pressed="${m.ink===k}"></button>`).join('')}</div>`; }
+function pickKnocks(id){ const s=hashN(id+iso())%KNOCKS.length; return [0,1,2].map(i=>KNOCKS[(s+i)%KNOCKS.length]); }
+
+function paint(anim){
+  if(!S) return; home(); const el=$('#room');
+  if(!room){ el.hidden=true; document.body.style.overflow=''; return; }
+  const html=R[room.v](room.a); if(!html){ close_(); return; }
+  const top=el.scrollTop; el.innerHTML=`<div class="inner">${html}</div>`; el.hidden=false; document.body.style.overflow='hidden';
+  if(anim){ el.classList.remove('leaning'); void el.offsetWidth; el.classList.add('leaning'); el.scrollTop=0; } else el.scrollTop=top;
+  if(room.v==='share') makeShare(room.a);
+}
+function open_(r,replace){ const h={room:r}; if(replace&&room) history.replaceState(h,''); else history.pushState(h,''); room=r; paint(1); }
+function close_(){ if(room) { room=null; history.replaceState({},''); } paint(); }
+addEventListener('popstate',e=>{ room=e.state&&e.state.room||null; if(S) paint(1); });
+function go(s){ const i=s.indexOf(':'), v=i<0?s:s.slice(0,i), a=i<0?'':s.slice(i+1); if(v==='quiz') draft={i:0,ans:[]}; if(v==='finish'||v==='add'||v==='share') draft={}; open_({v,a}); }
+
+/* share pictures */
+const toImg=svg=>new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src='data:image/svg+xml,'+encodeURIComponent(svg); });
+let shareN=0;
+async function makeShare(a){
+  const turn=++shareN;
+  const [k,id]=a.split(':'), H=draft.h||1350, W=1080, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+  await Promise.all(['80px Title','italic 80px Title','40px Shop','700 40px Shop'].map(f=>document.fonts.load(f).catch(()=>0)));
+  g.fillStyle='#4a2640'; g.fillRect(0,0,W,H);
+  const pat=await toImg(decodeURIComponent(PAPER.slice(24,-2))); for(let y=0;y<H;y+=144) for(let x=0;x<W;x+=128) g.drawImage(pat,x,y,128,144);
+  const ay=H===1920?250:90; g.fillStyle='#59623f'; arch(g,90,ay,900,H-ay-(H===1920?330:160),430); g.fillStyle='#2b1425'; arch(g,120,ay+30,840,H-ay-(H===1920?390:220),400);
+  const gl=g.createRadialGradient(540,ay+350,20,540,ay+350,520); gl.addColorStop(0,'#ffdc9266'); gl.addColorStop(1,'#ffdc9200'); g.fillStyle=gl; arch(g,120,ay+30,840,H-ay-(H===1920?390:220),400);
+  g.textAlign='center'; const mid=ay+120+(H===1920?70:0);
+  const wrap=(t,y,f,lh,mw,col)=>{ g.font=f; g.fillStyle=col; let l=''; for(const w of t.split(' ')){ if(g.measureText(l+w).width>mw&&l){ g.fillText(l.trim(),540,y); y+=lh; l=''; } l+=w+' '; } g.fillText(l.trim(),540,y); return y+lh; };
+  if(k==='stamp'){ const s=STAMPS.find(x=>x[0]===id); g.drawImage(await toImg(stampArt(id)),540-240,mid,480,576); const y=wrap(s[1],mid+700,'92px Title',92,760,'#f3ecdd'); wrap(s[2].replace('your','my').replace('read you','read me')+'.',y-20,'42px Shop',52,700,'#ffdc92'); }
+  else if(k==='persona'){ const p=PERSONAS[me().persona]; let y=wrap('I am',mid+150,'italic 62px Title',70,700,'#ffdc92'); y=wrap(p[0],y+45,'116px Title',112,760,'#f3ecdd'); y=wrap(p[1],y+5,'45px Shop',60,680,'#f3ecdd'); wrap('What kind of reader are you?',y+50,'italic 52px Title',60,700,'#ffdc92'); }
+  else { const b=S.books.find(x=>x.id===id),[cb,cf]=cloth(b.title); g.fillStyle=cb; g.fillRect(340,mid,400,580); g.fillStyle='#0003'; g.fillRect(340,mid,18,580); g.strokeStyle=cf; g.globalAlpha=.4; g.lineWidth=3; g.strokeRect(378,mid+22,340,536); g.globalAlpha=1; g.save(); g.translate(8,0); let y=wrap(b.title,mid+120,'60px Title',62,300,cf); g.restore(); g.fillStyle=cf; g.font='30px Shop'; g.fillText(b.author.slice(0,30),548,mid+525,300); y=wrap('I finished a book',mid+690,'80px Title',80,760,'#f3ecdd'); wrap(RATE[+b.rating]+'.',y-15,'44px Shop',52,700,'#ffdc92'); }
+  g.fillStyle='#ffdc92'; g.font='52px Title'; g.fillText('The Secret Bookshop',540,H-(H===1920?230:68));
+  const blob=await new Promise(r=>c.toBlob(r,'image/png')); if(turn!==shareN) return; shareBlob=blob; if(shareURL) URL.revokeObjectURL(shareURL); shareURL=URL.createObjectURL(shareBlob);
+  const pv=$('#pv'); if(pv){ pv.innerHTML=`<img src="${shareURL}" alt="Your post" style="width:100%;display:block">`; $('#sh').disabled=false; }
+}
+function arch(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x,y+h); g.lineTo(x,y+r*.8); g.bezierCurveTo(x,y-r*.1,x+w,y-r*.1,x+w,y+r*.8); g.lineTo(x+w,y+h); g.fill(); }
+const shareText=async o=>{ try{ if(navigator.share) return await navigator.share(o); await navigator.clipboard.writeText([o.text,o.url].filter(Boolean).join(' ')); toast('Copied. Paste it anywhere.'); }catch(e){ if(e.name!=='AbortError') toast('Couldn\u2019t share that from this browser.',1); } };
+
+/* taps */
+const saveTaste=(t,extra={})=>call('me',{taste:t,...extra}).then(r=>{ if(r.ok){S=r.state;mem.set('cache',S);} else toast(r.error,1); return r.ok; });
+const A_={
+  back(){ room?history.back():0; },
+  react:d=>act('react',{target:d.id,word:d.w}), peek(d){ peeks.add(d.id); paint(); },
+  dropNote:d=>confirm('Throw this note away? You can\u2019t get it back.')&&act('dropNote',{id:d.id},()=>{ if(room&&room.v==='note') close_(); }),
+  dropReply:d=>act('dropReply',{id:d.id}),
+  dropBook:d=>confirm('Take this book off your shelf? Your notes stay.')&&act('dropBook',{id:d.id},close_),
+  hide:d=>act('book',{id:d.id,hidden:!!d.v}), status:d=>act('book',{id:d.id,status:d.s,date:iso()}),
+  copyBook(d){ const b=S.books.find(x=>x.id===d.id); act('addBook',{title:b.title,author:b.author,pages:b.pages,date:iso()},()=>toast('It\u2019s on your shelf.')); },
+  step(d){ const i=$('#pg'),r=$('#pgr'),mx=r?+r.max:9999; i.value=Math.max(0,Math.min(mx,(+i.value||0)+ +d.n)); if(r) r.value=i.value; },
+  rate(d){ draft.rate=+d.n; document.querySelectorAll('[data-act=rate]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===d.n)); },
+  knock:d=>act('knock',{to:d.id,text:d.t},()=>toast('Knock knock. Delivered.')),
+  answer:d=>act('answer',{id:d.id,text:d.t},()=>{ close_(); toast('Answered.'); }),
+  ack(d){ mem.set('ack',[...mem.get('ack',[]),d.id].slice(-50)); paint(); },
+  qpick(d){ draft.ans[draft.i]=+d.j; A_.qnext(); }, qback(){ draft.i--; paint(1); },
+  qmulti(d){ const a=draft.ans[draft.i]=draft.ans[draft.i]||[], i=a.indexOf(d.v); i<0?a.push(d.v):a.splice(i,1); paint(); },
+  async qnext(){ if(draft.i<QUIZ.length-1){ draft.i++; paint(1); return; } const t=readTaste(draft.ans); let old={}; try{old=JSON.parse(S.taste||'{}');}catch(e){} await act('me',{persona:personaOf(t),taste:{t,skips:(old.skips||[]).slice(-40),open:[]}},()=>{ open_({v:'result'},true); }); },
+  async unwrap(d){ const r=recs(); if(!r) return; const x=r.list[d.i]; r.t.open=[...(r.t.open||[]),x.book.title].slice(-30); S.taste=JSON.stringify(r.t); open_({v:'rec',a:d.i}); saveTaste(r.t); },
+  async takeRec(d){ const b=recs().list[d.i].book; await act('addBook',{title:b.title,author:b.author,pages:b.pages,status:d.s,date:iso()},()=>{ close_(); toast(d.s==='want'?'Saved on your shelf.':'It\u2019s on your shelf. Ten pages tonight?'); }); },
+  async skip(d){ const r=recs(), b=r.list[d.i].book; r.t.skips=[...(r.t.skips||[]),{title:b.title,why:d.w}].slice(-60); if(await saveTaste(r.t)){ open_({v:'result'},true); toast('Noted. I\u2019ve wrapped another.'); } },
+  size(d){ draft.h=+d.h; paint(); },
+  async send(){ const f=new File([shareBlob],'secret-bookshop.png',{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ try{await navigator.share({files:[f]});}catch(e){ if(e.name!=='AbortError') toast('Press and hold the picture to save it.',1); } } else { const a=document.createElement('a'); a.href=shareURL; a.download=f.name; a.click(); } },
+  sendInvite:()=>shareText({text:`There\u2019s a secret bookshop, and I saved you a chair. Pick a pen name so nobody knows it\u2019s you. Club code: ${S.clubCode}`,url:location.origin+location.pathname}),
+  hand:d=>S?act('me',{hand:d.v}):(joinD.hand=d.v,street(1)), ink:d=>S?act('me',{ink:d.v}):(joinD.ink=d.v,street(1)),
+  out:()=>signOut(), leave:()=>confirm('Erase your books, notes and replies for good?')&&call('leave',{}).then(r=>{ if(r.ok) signOut(); else toast(r.error,1); }),
+  reset(){ if(confirm('Clear the practice shop on this phone?')){ mem.del('db'); shop=null; signOut(); } },
+  hit(d){ const b=draft.hits[d.i]; $('#at').value=b.title; $('#aa').value=b.author; $('#ap').value=b.pages||''; $('#at').scrollIntoView({block:'center',behavior:'smooth'}); },
+  rap(){ rap(); }, mode(d){ grab(); joinD.mode=d.v; street(1); }, char(d){ grab(); joinD.character=d.v; street(1); }
+};
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-go],[data-act]'); if(!b||b.disabled) return; if(b.dataset.go!=null) go(b.dataset.go); else A_[b.dataset.act](b.dataset); });
+document.addEventListener('input',e=>{ if(e.target.id==='pgr') $('#pg').value=e.target.value; if(e.target.id==='pg'){ e.target.value=e.target.value.replace(/\D/g,''); if($('#pgr')) $('#pgr').value=e.target.value; } });
+const F_={
+  reply:(f,d)=>act('reply',{note:d.id,text:f.text}), knock:(f,d)=>act('knock',{to:d.id,text:f.text},()=>toast('Knock knock. Delivered.')), answer:(f,d)=>act('answer',{id:d.id,text:f.text},()=>{close_();toast('Answered.');}),
+  note:(f,d)=>act('note',{title:d.title,text:f.text,page:f.page,private:!!f.private},()=>toast('Tucked in.')), ask:(f,d)=>act('note',{title:f.title,text:f.text,to:d.id},()=>{close_();toast('Slipped under the door.');}),
+  add:f=>act('addBook',{title:f.title,author:f.author,pages:f.pages,page:f.page,status:f.want?'want':'reading',hidden:!!f.hidden,date:iso()},()=>{close_();toast('It\u2019s on your shelf.');}),
+  async read(f,d){ const b=S.books.find(x=>x.id===d.id), up=+f.page>+b.page, done=+b.pages&&+f.page>=+b.pages; if(!up&&!f.text.trim()&&+f.page===+b.page){ toast('Move the page forward first.',1); return; }
+    if(f.text.trim()){ const r=await call('note',{title:b.title,text:f.text,page:f.page,private:!!f.private}); if(!r.ok){toast(r.error,1);return;} }
+    await act(+f.page===+b.page?'state':'read',{id:d.id,page:f.page,date:iso(),hour:new Date().getHours()},()=>{ if(done){ draft={}; open_({v:'finish',a:d.id},true);} else { close_(); toast(up?'Your lamp is on.':'Saved.'); } }); },
+  finish:(f,d)=>{ if(!draft.rate){ toast('Choose how you felt about it first.',1); return; } return act('finish',{id:d.id,rating:draft.rate,review:f.review,date:iso(),hour:new Date().getHours()},()=>open_({v:'book',a:d.id},true)); },
+  async find(f){ const q=f.q.trim(), h=$('#hits'); $('#at').value=q; h.innerHTML='<p>Looking on the high shelves\u2026</p>'; const near=BOOKS.filter(b=>normT(b.title).includes(normT(q))).slice(0,2); let got=[];
+    try{ const r=await fetch('https://openlibrary.org/search.json?limit=6&fields=title,author_name,number_of_pages_median&q='+encodeURIComponent(q)); got=(await r.json()).docs.map(x=>({title:x.title,author:(x.author_name||[])[0]||'',pages:x.number_of_pages_median||''})); }catch(e){}
+    draft.hits=[...near,...got.filter(g=>!near.some(n=>normT(n.title)===normT(g.title)))].slice(0,6); if(!$('#hits')) return;
+    $('#hits').innerHTML=draft.hits.length?draft.hits.map((b,i)=>`<button class="opt sm" data-act="hit" data-i="${i}"><b>${esc(b.title)}</b><br>${esc(b.author)}${b.pages?', about '+b.pages+' pages':''}</button>`).join(''):'<p>I couldn\u2019t find that one. Fill it in below.</p>'; },
+  async join(f){ const j=joinD; grab(); if(j.mode!=='in'&&!j.character){ toast('Choose a character first.',1); return; }
+    if(busy) return; busy=true; document.body.classList.add('busy');
+    const r=await call(j.mode==='in'?'enter':'join',{code:live?f.code:'PRACTICE',pen:f.pen,real:f.real,pin:f.pin,character:j.character,ink:j.ink,hand:j.hand}); busy=false; document.body.classList.remove('busy');
+    if(!r.ok){ toast(r.error,1); if(/character/.test(r.error)) loadTaken(f.code); return; }
+    token=r.token; mem.set(live?'token':'ptoken',token); S=r.state; if(!live&&j.mode!=='in'){ shop.seed(token); S=(await call('state')).state; } mem.set('seen',Date.now()); enterShop(); }
+};
+document.addEventListener('submit',e=>{ e.preventDefault(); const f=e.target; if(f.dataset.form) F_[f.dataset.form](Object.fromEntries(new FormData(f)),f.dataset); });
+
+/* the street */
+let joinD={mode:'new',ink:'plum',hand:'caveat',character:'',f:{}}, taken=[];
+function grab(){ const f=$('#jf'); if(f) joinD.f=Object.fromEntries(new FormData(f)); }
+async function loadTaken(code){ if(!code) return; const r=await call('taken',{code}); if(r.ok){ grab(); taken=r.raw.taken; if(taken.includes(joinD.character)&&taken.length<12) joinD.character=''; street(1); } }
+function street(form){
+  const s=$('#street'); s.hidden=false; s.classList.remove('open'); if(!$('#street>svg')) s.innerHTML=streetSVG()+'<div id="doorstep"></div>';
+  const j=joinD,f=j.f, nw=j.mode!=='in', prev=$('.slot'), sc=prev?prev.scrollTop:0; if(form&&prev) grab();
+  const g=joinD.f;
+  $('#doorstep').innerHTML=!form?'<button class="btn knocker" data-act="rap">Knock on the door</button>':`<div class="card slot" ${prev?'style="animation:none"':''}><form id="jf" data-form="join"><h1>${nw?'Who shall I say is reading?':'Welcome back'}</h1>${nw?'<p style="margin-top:6px">In here, nobody uses their real name.</p>':''}
+    ${live?`<label class="f">Club code<input class="in" name="code" id="jc" required autocapitalize="characters" autocomplete="off" value="${esc(g.code||'')}"></label>`:''}
+    <label class="f">Pen name<input class="in" name="pen" required maxlength="24" autocomplete="off" placeholder="Velvet Comma" value="${esc(g.pen||'')}"></label>
+    ${nw?`<div class="f" style="margin-top:14px"><b>Your character</b>${j.character?`<div>${CAST[j.character][0]}</div>`:''}<div class="cast">${Object.keys(CAST).map(c=>`<button type="button" data-act="char" data-v="${c}" aria-pressed="${j.character===c}" aria-label="${CAST[c][0]}" ${taken.includes(c)&&taken.length<12?'disabled':''}>${portrait(c)}</button>`).join('')}</div></div>
+    <div style="margin-top:14px"><b>Your handwriting</b>${handPick(j)}</div>
+    <label class="f">Your real name<small>Only the shopkeeper sees this.</small><input class="in" name="real" required maxlength="50" autocomplete="off" value="${esc(g.real||'')}"></label>`:''}
+    <label class="f">PIN<small>${nw?'4 to 8 numbers. Don\u2019t reuse your bank or phone PIN.':'The one you chose when you joined.'}</small><input class="in" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" required autocomplete="off" value="${esc(g.pin||'')}"></label>
+    <button class="btn wide" style="margin-top:18px">Come in</button><div class="center"><button type="button" class="link" data-act="mode" data-v="${nw?'in':'new'}">${nw?'I already have a pen name':'I\u2019m new here'}</button></div></form></div>`;
+  const sl=$('.slot'); if(sl) sl.scrollTop=sc; const jc=$('#jc'); if(jc&&nw) jc.onchange=()=>loadTaken(jc.value);
+}
+function rap(){ const s=$('#street'); s.classList.add('knock'); setTimeout(()=>{ s.classList.remove('knock'); if(S) enterShop(); else if(token){ toast('Finding your card\u2026'); setTimeout(()=>S?enterShop():!token&&street(1),2500); } else street(1); },520); }
+function enterShop(){ const s=$('#street'); $('#doorstep').innerHTML=''; paint(); scrollTo(0,0); s.classList.add('open'); setTimeout(()=>{ s.hidden=true; },matchMedia('(prefers-reduced-motion:reduce)').matches?0:1250); }
+function signOut(){ token=''; mem.del(live?'token':'ptoken'); mem.del('cache'); S=null; room=null; history.replaceState({},''); $('#room').hidden=true; $('#shop').innerHTML=''; joinD.f={}; joinD.mode='in'; street(); }
+async function sync(){ if(!token||busy||document.hidden||!S) return; const r=await call('state'); if(busy) return; if(!r.ok){ if(r.error==='signin') signOut(); return; } const same=JSON.stringify(r.state)===JSON.stringify(S); S=r.state; mem.set('cache',S);
+  if(same) return; const a=document.activeElement; if(room&&(/^(quiz|share|won|add|finish|read)$/.test(room.v)||a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)||[...document.querySelectorAll('#room textarea')].some(t=>t.value))) home(); else paint(); }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) mem.set('seen',Date.now()); else sync(); });
+if(live) setInterval(sync,60000);
+(async()=>{
+  document.documentElement.style.setProperty('--paper',PAPER); history.replaceState({},''); street();
+  if(!token) return; S=mem.get('cache',null); if(live&&S) sync(); else { const r=await call('state'); if(r.ok) S=r.state; else if(r.error==='signin') signOut(); else toast(r.error,1); }
+})();
+</script></body></html>
