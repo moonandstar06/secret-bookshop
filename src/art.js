@@ -34,13 +34,14 @@ const GLYPH = {
  fifty:P('M10 38V14l14 6 14-6v24l-14 6zM24 20v24'), five:P('M10 34h28v7H10zM13 26h24v8H13zM9 18h26v8H9zM14 10h20v8H14z'), thou:P('M6 40l12-24 8 13 5-8 11 19zM34 8a4 4 0 100 8 4 4 0 000-8'),
  end:P('M10 8h28v32H10zM17 24l5 6 10-12'), three:P('M9 12h8v28H9zM20 8h8v32h-8zM31 14l7-2 5 27-7 2z'), twelve:P('M8 40V14l16-8 16 8v26M8 40h32M18 40V26h12v14M15 18h4M29 18h4'),
  knock:P('M14 42V12c0-8 20-8 20 0v30zM24 16v4M24 20a6 6 0 100 12 6 6 0 000-12'), notes:P('M10 38l3-10L32 9l7 7-19 19zM28 13l7 7M10 43h28'), shelf:P('M6 40h36M10 40V16h6v24M20 40V10h6v30M30 40l5-25 6 1-4 24'),
- owl:P('M30 7a17 17 0 1011 24A15 15 0 0130 7zM12 10v6M9 13h6'), back:P('M8 24h24M24 14l10 10-10 10M40 8v32'), talk:P('M7 10h24v17H17l-6 6v-6H7zM35 18h6v16h-4v6l-6-6H21')
+ owl:P('M30 7a17 17 0 1011 24A15 15 0 0130 7zM12 10v6M9 13h6'), back:P('M8 24h24M24 14l10 10-10 10M40 8v32'), talk:P('M7 10h24v17H17l-6 6v-6H7zM35 18h6v16h-4v6l-6-6H21'),
+ lines:P('M8 30c0-10 4-16 12-20M8 30h11v9H8zM26 30c0-10 4-16 12-20M26 30h11v9H26z')
 };
 const STAMPS = [
  ['match','Book matchmaker','Let the bookseller read you'],['first','Opening line','Logged your first pages'],['lamp','Three lamps','Read 3 days in a row'],['week','Seven lamps','Read 7 days in a row'],
  ['fifty','Lost track of time','Read 50 pages in one day'],['five','Five hundred','Read 500 pages'],['thou','The thousandth page','Read 1,000 pages'],['end','The end','Finished a book'],
  ['three','Hat trick','Finished 3 books'],['twelve','A book a month','Finished 12 books'],['shelf','Every shelf','Finished books from 3 shelves'],['notes','Margin scribbler','Left 10 notes'],
- ['knock','Persistent knocker','Knocked 5 times'],['talk','Good company','Replied 10 times'],['owl','Lights out late','Read after 10 PM'],['back','You came back','Returned after a week away']
+ ['knock','Persistent knocker','Knocked 5 times'],['talk','Good company','Replied 10 times'],['owl','Lights out late','Read after 10 PM'],['back','You came back','Returned after a week away'],['lines','Line collector','Saved 10 favorite lines']
 ];
 const INKS2=['#7d2f45','#22345c','#59623f','#96622b','#31605f','#5b4470'];
 function stampArt(id,i=STAMPS.findIndex(s=>s[0]===id)) {
